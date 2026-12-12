@@ -1,0 +1,4 @@
+I started this project in mid-september and got first version of it in early october. I did a 2 week break in november (for holidays) and i finished the vanilla edition the 12 december 2026.
+Firstly i imagined the mod on paper, then, later decided to slice it in 3 edition : Vanilla with only the world gen, Chocolate that add QOL, structures and some new features but keeping the maximum elements from MC vanilla.
+And the biggest for the end... Cinnamon ! This one will add mobs, magic and plenty of features inspired by the manga Radiant.
+Anyway, in this folder you will find some screenshot that i took on my desktop (i also played my mod on my vivobook, it work). They are from differents dev phase but you can find the date YYYY/MM/DD in the file name.
