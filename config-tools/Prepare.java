@@ -33,11 +33,17 @@ public class Prepare {
         Path root=Path.of(args[0]),out=Path.of(args[1]),tools=root.resolve("config-tools");
         var schema=load(tools.resolve("schema.json"));var config=load(root.resolve("radianite-config.json"));var ref=load(root.resolve("radianite-config.default.json"));
         var m=new TreeMap<String,JsonElement>();var defaults=new TreeMap<String,JsonElement>();flatten(config,"",m);flatten(ref,"",defaults);
-        if(!hash(defaults.toString()).equals("c8b31168fb10094522d5976ef18b4e9d1c2abfef084ffb9577e662cd5d3d73f5"))fail("radianite-config.default.json","reference has been changed");
+        if(!hash(defaults.toString()).equals("8ad1beeabe2f63a5f8a92899930ac9bfa519df58a509d75531a83d4d9bd04bba"))fail("radianite-config.default.json","reference has been changed");
         StringBuilder java=new StringBuilder("package fr.lotaku.radiantisles.world;\npublic final class BuildTuning { private BuildTuning() {}\n");
         for(String k:m.keySet())if(!schema.has(k))fail(k,"unknown setting");
         for(String k:schema.keySet()){
             var v=m.get(k);if(v==null||!v.isJsonPrimitive())fail(k,"required scalar value");
+            if(k.equals("mobs.mode")){
+                if(!v.getAsJsonPrimitive().isString() || !List.of("vanilla","adaptive","local_cap").contains(v.getAsString()))
+                    fail(k,"expected vanilla, adaptive or local_cap");
+                java.append("public static final String MOBS_MODE=").append(v).append(";\n");
+                continue;
+            }
             boolean bool=defaults.get(k).getAsJsonPrimitive().isBoolean();var p=v.getAsJsonPrimitive();
             if(bool?!p.isBoolean():!p.isNumber())fail(k,bool?"expected boolean":"expected integer");
             var spec=schema.getAsJsonObject(k);if(!bool){int n;try{n=p.getAsBigDecimal().intValueExact();}catch(ArithmeticException ex){throw new IllegalArgumentException(k+": expected integer",ex);}
@@ -45,6 +51,8 @@ public class Prepare {
             java.append("public static final ").append(bool?"boolean ":"int ").append(k.toUpperCase(Locale.ROOT).replace('.','_')).append("=").append(m.get(k)).append(";\n");
         }
         java.util.function.ToIntFunction<String> n=k->m.get(k).getAsInt();
+        if(n.applyAsInt("mobs.minY")>n.applyAsInt("mobs.maxY") || n.applyAsInt("mobs.minY")<n.applyAsInt("world.minY") ||
+           n.applyAsInt("mobs.maxY")>=n.applyAsInt("world.topExclusive"))fail("mobs.minY / mobs.maxY","expected ordered boundaries inside the dimension");
         var cats=config.getAsJsonObject("categories");int starters=0;
         for(String name:cats.keySet()){String k="categories."+name+".";
             for(String suffix:List.of("Radius","Depth","Y"))if(n.applyAsInt(k+"min"+suffix)>n.applyAsInt(k+"max"+suffix))fail(k+"min"+suffix,"exceeds maximum");

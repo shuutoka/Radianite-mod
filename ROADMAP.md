@@ -1,5 +1,5 @@
-# Roadmap
-
-1. Owner gameplay review of 0.5.8, especially ocean rims, lower vegetation, nighttime difficulty and old saves. Keep 0.5.7 as stable until approval.
-2. Broaden external structure, locate and multiplayer benchmarks before changing placement. Reproduce the ocean issue before modifying the shoreline mask.
-3. Consider porting the shared profile compiler and commands to Chocolate after validation. Cinnamon and the lower world remain outside this release.
+# Testing priorities
+1. Compare small starter islands with large cave networks during real nights, especially above Y 108. Measure multiplayer movement and group arrivals.
+2. Walk new bridges with villagers, including rotated roads from external packs.
+3. Check more frozen and warm coastlines and investigate the deeper remnant in the reported seed.
+4. Keep 0.5.7 stable until owner approval of this candidate.

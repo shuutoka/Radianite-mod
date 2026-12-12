@@ -1,3 +1,11 @@
+# Radianite Vanilla 0.5.9 — release candidate
+
+- Default to local_cap for new installations. Add independent destination chunk, sphere, altitude and successful arrival limits. Retain vanilla and adaptive modes.
+- Extend schema 1 and both operator command roots. Migrate saved density preferences; preserve the terrain fingerprint for mob-only edits.
+- Skip walkable street dips, check headroom and support, and tie rails and posts to actual plank placement. Preserve house foundations.
+- Reject isolated one-block ocean terrain runs without touching placed blocks or neighboring chunks.
+- No changes to content, island placement, dimensions, cave systems or required mods.
+
 # Radianite Vanilla 0.5.8 — release candidate
 
 - Rebrand the public title, preset label, build outputs and English messages. Preserve technical identifiers.

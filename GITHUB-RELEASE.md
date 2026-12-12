@@ -1,5 +1,13 @@
-# (release candidate) radianite-vanilla 0.5.8
+# Radianite Vanilla 0.5.9 — release candidate
 
-Radiant Isles Vanilla is now Radianite Vanilla. Build a custom island profile without editing Java, or tune natural hostile pressure per save with /rd-mobspawning. Install one JAR with Fabric API on Minecraft 26.3 and Java 25. Back up saves; use new worlds for changed terrain profiles. 0.5.7 remains stable pending gameplay validation. Ocean rim fragments remain open. See VALIDATION_REPORT.md for scope and known limitations.
+- Default to local_cap for new installations. Add independent destination chunk, sphere, altitude and successful arrival limits. Retain vanilla and adaptive modes.
+- Extend schema 1 and both operator command roots. Migrate saved density preferences; preserve the terrain fingerprint for mob-only edits.
+- Skip walkable street dips, check headroom and support, and tie rails and posts to actual plank placement. Preserve house foundations.
+- Reject isolated one-block ocean terrain runs without touching placed blocks or neighboring chunks.
+- No changes to content, island placement, dimensions, cave systems or required mods.
 
-Radianite is an independent, unofficial Minecraft mod project inspired by the atmosphere and imaginative worlds of the Radiant manga. It is not affiliated with or endorsed by the creators, publishers or rights holders of Radiant.
+**Testing build.** 0.5.7 remains the last owner-approved stable release. Use Minecraft 26.3, Java 25, Fabric Loader 0.20.1 and Fabric API 0.168.0+26.3. Replace your previous mod JAR and back up your world first.
+
+Try `/rd-mobspawning status` and `/rd-mobspawning mode local_cap`. The default central band is Y -60 through 108. Compare a small island over several nights and check new village roads. Report seed, coordinates, difficulty, settings and mod list. Existing chunks are not repaired. See VALIDATION_REPORT.md for test boundaries.
+
+Radianite — A new world, beyond the horizon.

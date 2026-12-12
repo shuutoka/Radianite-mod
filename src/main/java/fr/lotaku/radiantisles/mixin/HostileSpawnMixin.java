@@ -3,6 +3,7 @@ package fr.lotaku.radiantisles.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import fr.lotaku.radiantisles.world.HostileBalance;
+import fr.lotaku.radiantisles.world.LocalPopulation;
 import fr.lotaku.radiantisles.world.IslandChunkGenerator;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MobCategory;
@@ -22,6 +23,15 @@ abstract class HostileSpawnMixin {
                 && level.getChunkSource().getGenerator() instanceof IslandChunkGenerator islands) {
             var settings=fr.lotaku.radiantisles.world.MobSettings.get(level);
             if(!settings.enabled()){invoke.call(category,level,chunk,original,after);return;}
+            if(!settings.adaptive()){
+                invoke.call(category,level,chunk,(NaturalSpawner.SpawnPredicate)(type,world,pos,source)->
+                    original.test(type,world,pos,source) && LocalPopulation.allow(settings,world,pos),
+                    (NaturalSpawner.AfterSpawnCallback)(mob,source)->{
+                        after.run(mob,source);
+                        LocalPopulation.success(settings,level,mob);
+                    });
+                return;
+            }
             int density=settings.density();
             invoke.call(category,level,chunk,(NaturalSpawner.SpawnPredicate)(type,world,pos,source)->
                     original.test(type,world,pos,source) && HostileBalance.allow(islands,world,pos,density),after);

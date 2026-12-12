@@ -73,7 +73,24 @@
     "radius": 20,
     "localMax": 8,
     "caveAllowance": 5,
-    "surfaceAllowance": 7
+    "surfaceAllowance": 7,
+    "mode": "local_cap",
+    "chunkEnabled": true,
+    "chunkLimit": 4,
+    "verticalRadius": 0,
+    "proximityEnabled": true,
+    "proximityLimit": 6,
+    "proximityRadius": 24,
+    "altitudeEnabled": true,
+    "minY": -60,
+    "maxY": 108,
+    "regulateBelow": false,
+    "regulateCentral": true,
+    "regulateAbove": false,
+    "replenishment": true,
+    "budget": 6,
+    "budgetRadius": 40,
+    "windowTicks": 2400
   },
   "categories": {
     "micro": {

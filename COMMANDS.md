@@ -1,15 +1,19 @@
-# Hostile mob regulation
+# Hostile mob commands
+Use either `/radianite mobspawning` or `/rd-mobspawning` followed by one action below. Requires gamemaster permission (typically operator level 2 or cheats) in a Radianite dimension. Server-side Brigadier arguments and suggestions. Changes apply immediately to future attempts and save per dimension; the JAR stays unchanged.
 
-Run in a Radianite dimension with gamemaster permission (operator level 2 or equivalent; cheats in singleplayer). The server owns the settings. Both roots offer the same Brigadier suggestions.
-
-| Command | Result |
+| Action | Behavior |
 |---|---|
-| `/radianite mobspawning status` | Read current and embedded values, custom status, horizontal radius and maximum local cap. |
-| `/rd-mobspawning true` | Apply an extra local cap to subsequent natural monster attempts. |
-| `/rd-mobspawning false` | Pass the vanilla predicate through unchanged. This does **not** disable spawning. |
-| `/rd-mobspawning density 0.5` | Set a target multiplier from 0.10 to 4.00, rounded to hundredths. 1.0 is the reference and 2.0 doubles the target before clamping. |
-| `/rd-mobspawning reset` | Restore the installed build's enabled state and multiplier. |
+| status | Display active and selected mode, adaptive density, altitude zones, limits and overrides. |
+| mode vanilla / false | Suspend regulation; monsters can still spawn. |
+| mode adaptive / mode local_cap | Select and enable one mode. |
+| true | Resume the selected non-vanilla mode. |
+| density 0.65 | Store a 0.10–4.00 multiplier to two decimals. Only adaptive uses it. |
+| reset | Restore all installed defaults. |
+| chunk true / chunklimit 4 | Toggle destination chunk check or set 1–128. |
+| verticalradius 0 | 0 = full regulated column; 1–128 = ±Y distance. |
+| proximity true / proximitylimit 6 / radius 24 | Toggle, set maximum 1–128, or sphere radius 1–64. |
+| altitude true / miny -60 / maxy 108 | Enable zoning or set inclusive bounds within the dimension. Off means regulate all heights. |
+| regulatebelow false / regulatecentral true / regulateabove false | Independent flags. |
+| replenishment true / budget 6 / budgetradius 40 / windowticks 2400 | Toggle successful arrival limit, set count 1–128, radius 1–64 or duration 20–12000 ticks. |
 
-The multiplier is inert while disabled. Existing mobs are never culled. Local caps depend on island size, floor and headroom samples, cave context and biome. The maximum is still binding. Difficulty, gamerules, light, vanilla caps and the original predicate remain authoritative. No extra spawn attempts are created. Spawners, raids, passive and aquatic mobs are outside this hook.
-
-Settings are stored as Minecraft SavedData under radiant_isles:mob_regulation in the active dimension. They persist through save and restart. Status compares effective values with build defaults. For reproducible behavior remove legacy JVM properties radiant_isles.hostileMode, hostileDensity, hostileRadius and hostileLocalMax (each prefixed radiant_isles.). Overrides for radius and maximum are process-wide and are not changed by reset.
+Slashes within the table separate commands. Each toggle accepts true or false. Example: `/rd-mobspawning regulateabove true`. Status and density preserve recent arrival history. Other changes and restarting clear history but do not delete mobs. See COMPATIBILITY.md for legacy saves.

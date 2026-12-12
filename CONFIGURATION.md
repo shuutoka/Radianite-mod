@@ -1,6 +1,6 @@
 # Build configuration · schema 1
 
-Edit only radianite-config.json in the project root. Keep radianite-config.default.json as the reference. On JDK 25 run `.\gradlew.bat prepareRadianiteProfile` for validation or `.\gradlew.bat clean build` for the whole project. On Unix use ./gradlew. Output: build/libs/radianite-vanilla-0.5.8.jar. Install only that mod JAR with Fabric API, not the sources artifact or another edition. Keep a separate copy of each custom profile and its matching JAR.
+Edit only radianite-config.json in the project root. Keep radianite-config.default.json as the reference. On JDK 25 run `.\gradlew.bat prepareRadianiteProfile` for validation or `.\gradlew.bat clean build` for the whole project. On Unix use ./gradlew. Output: build/libs/radianite-vanilla-0.5.9.jar. Install only that mod JAR with Fabric API, not the sources artifact or another edition. Keep a separate copy of each custom profile and its matching JAR.
 
 Prepare checks JSON syntax, duplicates, types, key set, bounds and cross-field constraints. It generates BuildTuning and resources under build/generated/radianite. Changes to the compiler, templates, schema and both inputs feed Gradle's task graph. The JAR contains its own effective JSON. Startup prints the SHA-256 of sorted flattened key/value pairs and whether they match the reference. This describes configuration, not a signature of the binary. Restore the reference file over the editable file to return to defaults.
 
@@ -19,7 +19,7 @@ The recommended setting for each key is its **default**. Other allowed values ar
 | caves | Min Y ≤ max Y. Weights must have a positive sum. Disable to bypass internal carving and region assignment; low satellites remain distinct. | Larger openings can expose more surfaces. Keep width and density near 100. |
 | biomes | External selection requires an installed, tagged matching family. | Features can be expensive; changing installed packs is outside profile detection. |
 | structures | Spacing caps only reduce existing spread spacing, never increase it. An already tighter set will be unchanged. Adaptation off retains independent safety checks. External switch affects additional recognized sets. | Smaller spacing increases candidates; reducing deck support can reject more villages. |
-| mobs | Only active under regulation. The cap, usable floor, tier and vanilla checks all apply. | Larger radius scans more loaded entities. Start at 75–125 percent. |
+| mobs | Density, radius, localMax and cave/surface allowances apply only to adaptive. | Larger radius scans more loaded entities. Start at 75–125 percent. |
 
 Weights are normalized by the sum of enabled main categories. E.g. doubling small does not double observed small islands. Cluster anchors and companions have role tables, disabled proposals are filtered, and validation may reject candidates. The guaranteed starter is drawn separately. Leave the safe spawn checks in place.
 
@@ -27,7 +27,7 @@ Weights are normalized by the sum of enabled main categories. E.g. doubling smal
 
 - For only small categories, disable medium, large, huge and gigantic and clear medium.starter under categories. Keep small.starter enabled. Set layout.archipelagoPercent to 0 for no clusters.
 - For large categories only, disable micro, tiny, small and medium. Clear both original starter flags and enable large.starter. Try layout.cellBlocks 68. Expect very sparse terrain.
-- For a custom hostile target change mobs.densityPercent to 150. Use /rd-mobspawning reset to restore 1.5 after an override.
+- For a custom hostile target choose adaptive and change mobs.densityPercent to 150. Use /rd-mobspawning reset to restore 1.5 after an override.
 
 ## Deliberate limits
 
@@ -93,7 +93,24 @@ The sampler's domain, physical safety checks, collision reach, dry spawn checks,
 | `structures.mineshaftsSpacing` | int | 1 | 1–100 | Random-spread spacing cap (chunks) for mineshafts. |
 | `structures.trial_chambersSpacing` | int | 18 | 1–100 | Random-spread spacing cap (chunks) for trial_chambers. |
 | `structures.trail_ruinsSpacing` | int | 17 | 1–100 | Random-spread spacing cap (chunks) for trail_ruins. |
-| `mobs.enabled` | bool | true | true / false | Default adaptive hostile regulation. |
+| `mobs.mode` | string | local_cap | vanilla / adaptive / local_cap | Choose vanilla, adaptive or local_cap. |
+| `mobs.chunkEnabled` | bool | true | true / false | Check the destination chunk. |
+| `mobs.chunkLimit` | int | 4 | 1–128 | Live monsters per destination chunk inside enabled zones. |
+| `mobs.verticalRadius` | int | 0 | 0–128 | Zero counts the entire regulated column; positive values limit Y distance in blocks. |
+| `mobs.proximityEnabled` | bool | true | true / false | Check all loaded neighbors in a sphere. |
+| `mobs.proximityLimit` | int | 6 | 1–128 | Maximum live monsters in the sphere. |
+| `mobs.proximityRadius` | int | 24 | 1–64 | Sphere radius in blocks. |
+| `mobs.altitudeEnabled` | bool | true | true / false | Use the three altitude zones. Off regulates all heights. |
+| `mobs.minY` | int | -60 | -512–511 | First central block, inclusive. |
+| `mobs.maxY` | int | 108 | -512–511 | Last central block, inclusive. |
+| `mobs.regulateBelow` | bool | false | true / false | Apply limits below minY. |
+| `mobs.regulateCentral` | bool | true | true / false | Apply limits inside the interval. |
+| `mobs.regulateAbove` | bool | false | true / false | Apply limits above maxY. |
+| `mobs.replenishment` | bool | true | true / false | Apply a rolling budget to successful natural monster spawns. |
+| `mobs.budget` | int | 6 | 1–128 | Allowed successful natural spawns near a candidate within the window. |
+| `mobs.budgetRadius` | int | 40 | 1–64 | Rolling budget sphere radius in blocks. |
+| `mobs.windowTicks` | int | 2400 | 20–12000 | Window duration in game ticks; 20 ticks per second at full speed. |
+| `mobs.enabled` | bool | true | true / false | Allow regulation in the selected mode. |
 | `mobs.densityPercent` | int | 100 | 10–400 | Default target multiplier as a percentage. |
 | `mobs.radius` | int | 20 | 8–32 | Horizontal search radius for loaded natural hostile mobs. |
 | `mobs.localMax` | int | 8 | 1–32 | Upper bound on a local cap; no existing mobs are removed. |
@@ -184,3 +201,6 @@ The sampler's domain, physical safety checks, collision reach, dry spawn checks,
 | `starterBiomes.meadow` | bool | true | true / false | Include meadow in the safe starter pool. |
 | `starterBiomes.savanna` | bool | true | true / false | Include savanna in the safe starter pool. |
 | `starterBiomes.desert` | bool | true | true / false | Include desert in the safe starter pool. |
+
+## 0.5.9 additions
+All 17 new fields are required for new builds. Copy them from the supplied reference when upgrading custom JSON. minY ≤ maxY and both must be inside the configured dimension. Vanilla bypasses regulation. Adaptive uses the original density logic. Local_cap ignores density and applies all enabled local checks together. See COMMANDS.md for runtime names and MOB_SPAWNING_REPORT.md for the experimental defaults.

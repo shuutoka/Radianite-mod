@@ -96,6 +96,7 @@ public final class VillageDeck {
         for(var en:cells.entrySet()){
             var p=en.getValue();int g=ground.getOrDefault(en.getKey(),-10000),y=p.getY();
             if(g>=y-1)continue;
+            Direction spanAxis=null;
             if(street){
                 // Bridge only a short gap with two opposing landing points on this same street.
                 boolean span=false;
@@ -103,6 +104,11 @@ public final class VillageDeck {
                     int a=bank(p,axis,cells,ground),b=bank(p,axis.getOpposite(),cells,ground);
                     if(a!=0&&b!=0&&a+b<=9){int ga=ground.get(key(p.relative(axis,a))),gb=ground.get(key(p.relative(axis.getOpposite(),b)));
                         if(Math.abs(ga-gb)>Math.min(3,a+b-1))continue;
+                        // Never bridge across the width of a road when both longitudinal
+                        // neighbors are road cells but the proposed span is only one cell long.
+                        if(a+b==2 && !cells.containsKey(key(p.relative(axis,2))) &&
+                                !cells.containsKey(key(p.relative(axis.getOpposite(),2))))continue;
+                        spanAxis=axis;
                         p=new BlockPos(p.getX(),Math.round((ga*b+gb*a)/(float)(a+b)),p.getZ());span=true;break;}
                 }
                 if(!span){if(g< -9000)return BAD;continue;}
@@ -110,11 +116,13 @@ public final class VillageDeck {
                 p=p.below();if(!distance.containsKey(en.getKey()) && p.getY()-g>10)return BAD;
             }
             if(p.getY()<=g)continue;
+            if(street && p.getY()-g==1)continue; // keep the projected road on a walkable dip
             out.put(p,wood.deck.defaultBlockState());
             boolean edge=false;for(var dir:Direction.Plane.HORIZONTAL)if(!cells.containsKey(key(p.relative(dir))))edge=true;
             if(g>=p.getY()-10 && (edge && Math.floorMod(p.getX()+p.getZ(),3)==0 || Math.floorMod(p.getX(),3)==0&&Math.floorMod(p.getZ(),3)==0))
                 for(int yy=g+1;yy<p.getY();yy++)out.put(new BlockPos(p.getX(),yy,p.getZ()),wood.post.defaultBlockState());
-            if(street&&edge&&p.getY()-g>4&&widthAcross(p,cells)>=3)out.put(p.above(),wood.post.defaultBlockState());
+            if(street && p.getY()-g>4 && rail(p,spanAxis,cells,ground))
+                out.put(p.above(),wood.post.defaultBlockState());
         }
         for(var door:mask.doors){var p=world(piece,door);var d=piece.getRotation().rotate(Direction.valueOf(door.facing.toUpperCase(Locale.ROOT)));
             for(var dir:List.of(d,d.getOpposite()))for(int i=1;i<=3;i++){var q=p.relative(dir,i);if(!piece.getBoundingBox().isInside(q)||cells.containsKey(key(q)))break;
@@ -123,8 +131,20 @@ public final class VillageDeck {
         if(!BuildTuning.STRUCTURES_FOUNDATIONS && !out.isEmpty())return BAD;
         return new Plan(true,Map.copyOf(out));
     }
-    private static int widthAcross(BlockPos p,Map<Long,BlockPos> cells){
-        int n=0;for(var d:Direction.Plane.HORIZONTAL)if(cells.containsKey(key(p.relative(d))))n++;return n;
+    // Require a straight outside lane, two more lanes inward, and open approaches.
+    static boolean rail(BlockPos p,Direction axis,Map<Long,BlockPos> cells,Map<Long,Integer> ground){
+        for(var side:List.of(axis.getClockWise(),axis.getCounterClockWise())){
+            boolean edge=true;
+            for(int step=-1;step<=1;step++){
+                var q=p.relative(axis,step);
+                if(!cells.containsKey(key(q)) || cells.containsKey(key(q.relative(side)))
+                        || !cells.containsKey(key(q.relative(side.getOpposite())))
+                        || !cells.containsKey(key(q.relative(side.getOpposite(),2)))
+                        || ground.getOrDefault(key(q),-10000)>=p.getY()-1){edge=false;break;}
+            }
+            if(edge)return true;
+        }
+        return false;
     }
     private static int bank(BlockPos p,Direction d,Map<Long,BlockPos> cells,Map<Long,Integer> ground){
         for(int i=1;i<=7;i++){long k=key(p.relative(d,i));if(!cells.containsKey(k))break;
@@ -133,6 +153,26 @@ public final class VillageDeck {
     private static long key(BlockPos p){return ((long)p.getX()<<32)|(p.getZ()&0xffffffffL);}
     public static void place(IslandChunkGenerator gen,PoolElementStructurePiece piece,WorldGenLevel world,BoundingBox clip){
         var plan=plan(gen.terrainIndex(),piece);if(!plan.valid)return;
-        plan.planks.forEach((p,state)->{if(clip.isInside(p)&&world.getBlockState(p).isAir())world.setBlock(p,state,2);});
+        if(!(piece.getElement() instanceof SinglePoolElement e) || e.getTemplateLocation()==null
+                || !street(e.getTemplateLocation().getPath())){
+            plan.planks.forEach((p,state)->{if(clip.isInside(p)&&world.getBlockState(p).isAir())world.setBlock(p,state,2);});
+            return;
+        }
+        // A terrain-matching street is projected by vanilla before this hook. The
+        // template's Y is not the final road Y. Never place posts as independent writes.
+        plan.planks.forEach((p,state)->{
+            if(!clip.isInside(p) || !state.is(net.minecraft.tags.BlockTags.PLANKS))return;
+            if(!world.getBlockState(p).isAir() || !world.getBlockState(p.below()).isAir()
+                    || !world.getBlockState(p.above()).isAir() || !world.getBlockState(p.above(2)).isAir())return;
+            if(!world.setBlock(p,state,2))return;
+            for(int i=1;i<=10;i++){
+                var q=p.below(i);var post=plan.planks.get(q);
+                if(post==null || !clip.isInside(q) || !world.getBlockState(q).isAir()
+                        || world.getBlockState(q.below()).is(Blocks.DIRT_PATH))break;
+                world.setBlock(q,post,2);
+            }
+            var rail=plan.planks.get(p.above());
+            if(rail!=null && clip.isInside(p.above()))world.setBlock(p.above(),rail,2);
+        });
     }
 }

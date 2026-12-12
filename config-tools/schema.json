@@ -127,7 +127,7 @@
   "mobs.enabled": {
     "min": 0,
     "max": 1,
-    "description": "Default adaptive hostile regulation."
+    "description": "Allow regulation in the selected mode."
   },
   "mobs.densityPercent": {
     "min": 10,
@@ -733,5 +733,90 @@
     "min": 0,
     "max": 1,
     "description": "Include desert in the safe starter pool."
+  },
+  "mobs.mode": {
+    "min": 0,
+    "max": 0,
+    "description": "Choose vanilla, adaptive or local_cap."
+  },
+  "mobs.chunkEnabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Check the destination chunk."
+  },
+  "mobs.chunkLimit": {
+    "min": 1,
+    "max": 128,
+    "description": "Live monsters per destination chunk inside enabled zones."
+  },
+  "mobs.verticalRadius": {
+    "min": 0,
+    "max": 128,
+    "description": "Zero counts the entire regulated column; positive values limit Y distance in blocks."
+  },
+  "mobs.proximityEnabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Check all loaded neighbors in a sphere."
+  },
+  "mobs.proximityLimit": {
+    "min": 1,
+    "max": 128,
+    "description": "Maximum live monsters in the sphere."
+  },
+  "mobs.proximityRadius": {
+    "min": 1,
+    "max": 64,
+    "description": "Sphere radius in blocks."
+  },
+  "mobs.altitudeEnabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Use the three altitude zones. Off regulates all heights."
+  },
+  "mobs.minY": {
+    "min": -512,
+    "max": 511,
+    "description": "First central block, inclusive."
+  },
+  "mobs.maxY": {
+    "min": -512,
+    "max": 511,
+    "description": "Last central block, inclusive."
+  },
+  "mobs.regulateBelow": {
+    "min": 0,
+    "max": 1,
+    "description": "Apply limits below minY."
+  },
+  "mobs.regulateCentral": {
+    "min": 0,
+    "max": 1,
+    "description": "Apply limits inside the interval."
+  },
+  "mobs.regulateAbove": {
+    "min": 0,
+    "max": 1,
+    "description": "Apply limits above maxY."
+  },
+  "mobs.replenishment": {
+    "min": 0,
+    "max": 1,
+    "description": "Apply a rolling budget to successful natural monster spawns."
+  },
+  "mobs.budget": {
+    "min": 1,
+    "max": 128,
+    "description": "Allowed successful natural spawns near a candidate within the window."
+  },
+  "mobs.budgetRadius": {
+    "min": 1,
+    "max": 64,
+    "description": "Rolling budget sphere radius in blocks."
+  },
+  "mobs.windowTicks": {
+    "min": 20,
+    "max": 12000,
+    "description": "Window duration in game ticks; 20 ticks per second at full speed."
   }
 }

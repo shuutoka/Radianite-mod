@@ -65,6 +65,26 @@ final class VolumetricIslandTerrain {
         }
 
         List<IslandColumn> columns(int x, int z) {
+            var result=rawColumns(x,z);
+            for(int j=result.size()-1;j>=0;j--){
+                var c=result.get(j);
+                if(c.bottomY()!=c.topY() || TerrainProfile.forBiome(c.island().biomeId())!=TerrainProfile.OCEAN)continue;
+                // Bank smoothing can reduce an already beveled ocean rim to a detached voxel.
+                // Inspect the same unfiltered geography across cell/chunk seams, never live blocks.
+                boolean anchored=false;
+                for(var dir:net.minecraft.core.Direction.Plane.HORIZONTAL){
+                    int nx=x+dir.getStepX(),nz=z+dir.getStepZ();
+                    for(var q:newPointSite(neighbors.apply(nx,nz)).rawColumns(nx,nz)){
+                        if(q.bottomY()<=c.topY() && q.topY()>=c.topY()){anchored=true;break;}
+                    }
+                    if(anchored)break;
+                }
+                if(!anchored)result.remove(j);
+            }
+            return List.copyOf(result);
+        }
+
+        private ArrayList<IslandColumn> rawColumns(int x,int z){
             var result = new ArrayList<IslandColumn>(2);
             for (var island : fixed) {
                 var old = island.columnAt(x, z);
@@ -95,7 +115,7 @@ final class VolumetricIslandTerrain {
                             && !reserved(wet.groundY(), result, blockers)) result.set(result.size()-1,wet);
                 }
             }
-            return List.copyOf(result);
+            return result;
         }
     }
 
