@@ -1,0 +1,737 @@
+{
+  "schemaVersion": {
+    "min": 1,
+    "max": 1,
+    "description": "Build schema version."
+  },
+  "world.minY": {
+    "min": -512,
+    "max": -64,
+    "description": "Inclusive world floor, multiple of 16. Extra space stays empty."
+  },
+  "world.topExclusive": {
+    "min": 320,
+    "max": 512,
+    "description": "Exclusive ceiling, multiple of 16. Does not stretch islands."
+  },
+  "layout.cellBlocks": {
+    "min": 36,
+    "max": 72,
+    "description": "Placement cell width; smaller cells produce more candidates per area."
+  },
+  "layout.archipelagoPercent": {
+    "min": 0,
+    "max": 100,
+    "description": "Share of zones eligible for an archipelago anchor."
+  },
+  "layout.verticalOverlap": {
+    "min": 0,
+    "max": 1,
+    "description": "Allow separated islands to share a horizontal reservation."
+  },
+  "layout.verticalClearance": {
+    "min": 8,
+    "max": 32,
+    "description": "Minimum clearance for vertical stacking, in blocks."
+  },
+  "layout.upperSatelliteChance": {
+    "min": 0,
+    "max": 100,
+    "description": "Ordinary parent chance (%) to try high satellites."
+  },
+  "layout.lowerSatelliteChance": {
+    "min": 0,
+    "max": 100,
+    "description": "Ordinary parent chance (%) to try low satellites."
+  },
+  "layout.clusterUpperChance": {
+    "min": 0,
+    "max": 100,
+    "description": "Archipelago high satellite chance (%)."
+  },
+  "layout.clusterLowerChance": {
+    "min": 0,
+    "max": 100,
+    "description": "Archipelago low satellite chance (%)."
+  },
+  "caves.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Generate island cave networks and internal cave biomes."
+  },
+  "caves.ordinary": {
+    "min": 0,
+    "max": 1000,
+    "description": "Eligible underground region ticket weight; depth and thickness restrictions still apply."
+  },
+  "caves.lush": {
+    "min": 0,
+    "max": 1000,
+    "description": "Eligible underground region ticket weight; depth and thickness restrictions still apply."
+  },
+  "caves.dripstone": {
+    "min": 0,
+    "max": 1000,
+    "description": "Eligible underground region ticket weight; depth and thickness restrictions still apply."
+  },
+  "caves.deepDark": {
+    "min": 0,
+    "max": 1000,
+    "description": "Eligible underground region ticket weight; depth and thickness restrictions still apply."
+  },
+  "biomes.external": {
+    "min": 0,
+    "max": 1,
+    "description": "Allow compatible tagged external Overworld biomes."
+  },
+  "biomes.externalOneIn": {
+    "min": 1,
+    "max": 1000,
+    "description": "One-in-N selection rate, conditional on family membership."
+  },
+  "water.lakePercent": {
+    "min": 0,
+    "max": 100,
+    "description": "Eligible dry-island lake ticket (%)."
+  },
+  "water.riverPercent": {
+    "min": 0,
+    "max": 100,
+    "description": "Eligible large dry-island river ticket (%) after lake tickets."
+  },
+  "water.waterfallOneIn": {
+    "min": 1,
+    "max": 100,
+    "description": "One-in-N chance to attempt a connection to a lower pool."
+  },
+  "structures.adapt": {
+    "min": 0,
+    "max": 1,
+    "description": "Use island family frequency policies; void rejection remains active."
+  },
+  "structures.external": {
+    "min": 0,
+    "max": 1,
+    "description": "Adapt recognized external village and temple sets."
+  },
+  "structures.villageSpacing": {
+    "min": 4,
+    "max": 64,
+    "description": "Maximum random-spread spacing in chunks for village families."
+  },
+  "structures.mansionSpacing": {
+    "min": 24,
+    "max": 100,
+    "description": "Mansion placement spacing cap in chunks."
+  },
+  "mobs.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Default adaptive hostile regulation."
+  },
+  "mobs.densityPercent": {
+    "min": 10,
+    "max": 400,
+    "description": "Default target multiplier as a percentage."
+  },
+  "mobs.radius": {
+    "min": 8,
+    "max": 32,
+    "description": "Horizontal search radius for loaded natural hostile mobs."
+  },
+  "mobs.localMax": {
+    "min": 1,
+    "max": 32,
+    "description": "Upper bound on a local cap; no existing mobs are removed."
+  },
+  "categories.micro.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Allow this category."
+  },
+  "categories.micro.weight": {
+    "min": 1,
+    "max": 10000,
+    "description": "Relative main-island weight; other roles retain their own selection tables."
+  },
+  "categories.micro.minRadius": {
+    "min": 2,
+    "max": 4,
+    "description": "Minimum X/Z radius in blocks."
+  },
+  "categories.micro.maxRadius": {
+    "min": 2,
+    "max": 4,
+    "description": "Maximum X/Z radius; constrained by the original spatial reservation."
+  },
+  "categories.micro.minDepth": {
+    "min": 2,
+    "max": 5,
+    "description": "Minimum nominal cone depth."
+  },
+  "categories.micro.maxDepth": {
+    "min": 2,
+    "max": 5,
+    "description": "Maximum nominal cone depth before taper and satellite caps."
+  },
+  "categories.micro.minY": {
+    "min": -12,
+    "max": 188,
+    "description": "Minimum reference altitude for ordinary unforced main islands."
+  },
+  "categories.micro.maxY": {
+    "min": -12,
+    "max": 188,
+    "description": "Maximum reference altitude for ordinary unforced main islands."
+  },
+  "categories.micro.gap": {
+    "min": 1,
+    "max": 56,
+    "description": "Horizontal separation allowance in blocks."
+  },
+  "categories.micro.starter": {
+    "min": 0,
+    "max": 1,
+    "description": "Include in the starter pool (small or larger; must be enabled)."
+  },
+  "categories.tiny.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Allow this category."
+  },
+  "categories.tiny.weight": {
+    "min": 1,
+    "max": 10000,
+    "description": "Relative main-island weight; other roles retain their own selection tables."
+  },
+  "categories.tiny.minRadius": {
+    "min": 6,
+    "max": 10,
+    "description": "Minimum X/Z radius in blocks."
+  },
+  "categories.tiny.maxRadius": {
+    "min": 6,
+    "max": 10,
+    "description": "Maximum X/Z radius; constrained by the original spatial reservation."
+  },
+  "categories.tiny.minDepth": {
+    "min": 2,
+    "max": 15,
+    "description": "Minimum nominal cone depth."
+  },
+  "categories.tiny.maxDepth": {
+    "min": 2,
+    "max": 15,
+    "description": "Maximum nominal cone depth before taper and satellite caps."
+  },
+  "categories.tiny.minY": {
+    "min": -12,
+    "max": 188,
+    "description": "Minimum reference altitude for ordinary unforced main islands."
+  },
+  "categories.tiny.maxY": {
+    "min": -12,
+    "max": 188,
+    "description": "Maximum reference altitude for ordinary unforced main islands."
+  },
+  "categories.tiny.gap": {
+    "min": 1,
+    "max": 56,
+    "description": "Horizontal separation allowance in blocks."
+  },
+  "categories.tiny.starter": {
+    "min": 0,
+    "max": 1,
+    "description": "Include in the starter pool (small or larger; must be enabled)."
+  },
+  "categories.small.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Allow this category."
+  },
+  "categories.small.weight": {
+    "min": 1,
+    "max": 10000,
+    "description": "Relative main-island weight; other roles retain their own selection tables."
+  },
+  "categories.small.minRadius": {
+    "min": 16,
+    "max": 28,
+    "description": "Minimum X/Z radius in blocks."
+  },
+  "categories.small.maxRadius": {
+    "min": 16,
+    "max": 28,
+    "description": "Maximum X/Z radius; constrained by the original spatial reservation."
+  },
+  "categories.small.minDepth": {
+    "min": 2,
+    "max": 28,
+    "description": "Minimum nominal cone depth."
+  },
+  "categories.small.maxDepth": {
+    "min": 2,
+    "max": 28,
+    "description": "Maximum nominal cone depth before taper and satellite caps."
+  },
+  "categories.small.minY": {
+    "min": -12,
+    "max": 188,
+    "description": "Minimum reference altitude for ordinary unforced main islands."
+  },
+  "categories.small.maxY": {
+    "min": -12,
+    "max": 188,
+    "description": "Maximum reference altitude for ordinary unforced main islands."
+  },
+  "categories.small.gap": {
+    "min": 1,
+    "max": 56,
+    "description": "Horizontal separation allowance in blocks."
+  },
+  "categories.small.starter": {
+    "min": 0,
+    "max": 1,
+    "description": "Include in the starter pool (small or larger; must be enabled)."
+  },
+  "categories.medium.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Allow this category."
+  },
+  "categories.medium.weight": {
+    "min": 1,
+    "max": 10000,
+    "description": "Relative main-island weight; other roles retain their own selection tables."
+  },
+  "categories.medium.minRadius": {
+    "min": 29,
+    "max": 48,
+    "description": "Minimum X/Z radius in blocks."
+  },
+  "categories.medium.maxRadius": {
+    "min": 29,
+    "max": 48,
+    "description": "Maximum X/Z radius; constrained by the original spatial reservation."
+  },
+  "categories.medium.minDepth": {
+    "min": 2,
+    "max": 48,
+    "description": "Minimum nominal cone depth."
+  },
+  "categories.medium.maxDepth": {
+    "min": 2,
+    "max": 48,
+    "description": "Maximum nominal cone depth before taper and satellite caps."
+  },
+  "categories.medium.minY": {
+    "min": -12,
+    "max": 188,
+    "description": "Minimum reference altitude for ordinary unforced main islands."
+  },
+  "categories.medium.maxY": {
+    "min": -12,
+    "max": 188,
+    "description": "Maximum reference altitude for ordinary unforced main islands."
+  },
+  "categories.medium.gap": {
+    "min": 1,
+    "max": 56,
+    "description": "Horizontal separation allowance in blocks."
+  },
+  "categories.medium.starter": {
+    "min": 0,
+    "max": 1,
+    "description": "Include in the starter pool (small or larger; must be enabled)."
+  },
+  "categories.large.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Allow this category."
+  },
+  "categories.large.weight": {
+    "min": 1,
+    "max": 10000,
+    "description": "Relative main-island weight; other roles retain their own selection tables."
+  },
+  "categories.large.minRadius": {
+    "min": 56,
+    "max": 72,
+    "description": "Minimum X/Z radius in blocks."
+  },
+  "categories.large.maxRadius": {
+    "min": 56,
+    "max": 72,
+    "description": "Maximum X/Z radius; constrained by the original spatial reservation."
+  },
+  "categories.large.minDepth": {
+    "min": 2,
+    "max": 104,
+    "description": "Minimum nominal cone depth."
+  },
+  "categories.large.maxDepth": {
+    "min": 2,
+    "max": 104,
+    "description": "Maximum nominal cone depth before taper and satellite caps."
+  },
+  "categories.large.minY": {
+    "min": -12,
+    "max": 188,
+    "description": "Minimum reference altitude for ordinary unforced main islands."
+  },
+  "categories.large.maxY": {
+    "min": -12,
+    "max": 188,
+    "description": "Maximum reference altitude for ordinary unforced main islands."
+  },
+  "categories.large.gap": {
+    "min": 1,
+    "max": 56,
+    "description": "Horizontal separation allowance in blocks."
+  },
+  "categories.large.starter": {
+    "min": 0,
+    "max": 1,
+    "description": "Include in the starter pool (small or larger; must be enabled)."
+  },
+  "categories.huge.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Allow this category."
+  },
+  "categories.huge.weight": {
+    "min": 1,
+    "max": 10000,
+    "description": "Relative main-island weight; other roles retain their own selection tables."
+  },
+  "categories.huge.minRadius": {
+    "min": 80,
+    "max": 144,
+    "description": "Minimum X/Z radius in blocks."
+  },
+  "categories.huge.maxRadius": {
+    "min": 80,
+    "max": 144,
+    "description": "Maximum X/Z radius; constrained by the original spatial reservation."
+  },
+  "categories.huge.minDepth": {
+    "min": 2,
+    "max": 124,
+    "description": "Minimum nominal cone depth."
+  },
+  "categories.huge.maxDepth": {
+    "min": 2,
+    "max": 124,
+    "description": "Maximum nominal cone depth before taper and satellite caps."
+  },
+  "categories.huge.minY": {
+    "min": -12,
+    "max": 188,
+    "description": "Minimum reference altitude for ordinary unforced main islands."
+  },
+  "categories.huge.maxY": {
+    "min": -12,
+    "max": 188,
+    "description": "Maximum reference altitude for ordinary unforced main islands."
+  },
+  "categories.huge.gap": {
+    "min": 1,
+    "max": 56,
+    "description": "Horizontal separation allowance in blocks."
+  },
+  "categories.huge.starter": {
+    "min": 0,
+    "max": 1,
+    "description": "Include in the starter pool (small or larger; must be enabled)."
+  },
+  "categories.gigantic.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Allow this category."
+  },
+  "categories.gigantic.weight": {
+    "min": 1,
+    "max": 10000,
+    "description": "Relative main-island weight; other roles retain their own selection tables."
+  },
+  "categories.gigantic.minRadius": {
+    "min": 160,
+    "max": 256,
+    "description": "Minimum X/Z radius in blocks."
+  },
+  "categories.gigantic.maxRadius": {
+    "min": 160,
+    "max": 256,
+    "description": "Maximum X/Z radius; constrained by the original spatial reservation."
+  },
+  "categories.gigantic.minDepth": {
+    "min": 2,
+    "max": 150,
+    "description": "Minimum nominal cone depth."
+  },
+  "categories.gigantic.maxDepth": {
+    "min": 2,
+    "max": 150,
+    "description": "Maximum nominal cone depth before taper and satellite caps."
+  },
+  "categories.gigantic.minY": {
+    "min": -12,
+    "max": 188,
+    "description": "Minimum reference altitude for ordinary unforced main islands."
+  },
+  "categories.gigantic.maxY": {
+    "min": -12,
+    "max": 188,
+    "description": "Maximum reference altitude for ordinary unforced main islands."
+  },
+  "categories.gigantic.gap": {
+    "min": 1,
+    "max": 56,
+    "description": "Horizontal separation allowance in blocks."
+  },
+  "categories.gigantic.starter": {
+    "min": 0,
+    "max": 1,
+    "description": "Include in the starter pool (small or larger; must be enabled)."
+  },
+  "water.lakeSizePercent": {
+    "min": 65,
+    "max": 125,
+    "description": "Scale dry-island lake footprints; the rock envelope still bounds the shore."
+  },
+  "water.deepOceanDepth": {
+    "min": 8,
+    "max": 36,
+    "description": "Depth cap for deep oceans before shore and thickness constraints."
+  },
+  "water.warmOceanDepth": {
+    "min": 3,
+    "max": 14,
+    "description": "Warm ocean depth cap."
+  },
+  "water.oceanDepth": {
+    "min": 6,
+    "max": 26,
+    "description": "Ordinary ocean depth cap."
+  },
+  "water.deepCoverage": {
+    "min": 50,
+    "max": 90,
+    "description": "Deep ocean target coverage percent."
+  },
+  "water.oceanCoverage": {
+    "min": 50,
+    "max": 85,
+    "description": "Ocean target coverage percent."
+  },
+  "water.riverWidthPercent": {
+    "min": 50,
+    "max": 150,
+    "description": "Scale river width before containment tests."
+  },
+  "layout.verticalSatelliteLimit": {
+    "min": 1,
+    "max": 24,
+    "description": "Cap each vertical role per parent, before collision tests."
+  },
+  "layout.satelliteGapMax": {
+    "min": 0,
+    "max": 56,
+    "description": "Maximum edge gap for high and low satellites."
+  },
+  "layout.extraVerticalOffset": {
+    "min": 0,
+    "max": 16,
+    "description": "Additional height difference for high and low satellites."
+  },
+  "categories.micro.reliefPercent": {
+    "min": 75,
+    "max": 125,
+    "description": "Vertical relief scale for the volumetric terrain sampler."
+  },
+  "categories.tiny.reliefPercent": {
+    "min": 75,
+    "max": 125,
+    "description": "Vertical relief scale for the volumetric terrain sampler."
+  },
+  "categories.small.reliefPercent": {
+    "min": 75,
+    "max": 125,
+    "description": "Vertical relief scale for the volumetric terrain sampler."
+  },
+  "categories.medium.reliefPercent": {
+    "min": 75,
+    "max": 125,
+    "description": "Vertical relief scale for the volumetric terrain sampler."
+  },
+  "categories.large.reliefPercent": {
+    "min": 75,
+    "max": 125,
+    "description": "Vertical relief scale for the volumetric terrain sampler."
+  },
+  "categories.huge.reliefPercent": {
+    "min": 75,
+    "max": 125,
+    "description": "Vertical relief scale for the volumetric terrain sampler."
+  },
+  "categories.gigantic.reliefPercent": {
+    "min": 75,
+    "max": 125,
+    "description": "Vertical relief scale for the volumetric terrain sampler."
+  },
+  "caves.tunnelWidthPercent": {
+    "min": 60,
+    "max": 150,
+    "description": "Scale main gallery widths within the solid envelope."
+  },
+  "caves.chamberWidthPercent": {
+    "min": 60,
+    "max": 150,
+    "description": "Scale horizontal chamber radius."
+  },
+  "caves.minY": {
+    "min": -64,
+    "max": 250,
+    "description": "Lowest cave subtraction Y."
+  },
+  "caves.maxY": {
+    "min": -60,
+    "max": 319,
+    "description": "Highest cave subtraction Y."
+  },
+  "caves.tunnelDensityPercent": {
+    "min": 50,
+    "max": 150,
+    "description": "Scale the spaghetti field acceptance threshold."
+  },
+  "caves.chamberDensityPercent": {
+    "min": 50,
+    "max": 150,
+    "description": "Adjust the cheese-noise opening threshold."
+  },
+  "caves.cliffOpeningOneIn": {
+    "min": 1,
+    "max": 64,
+    "description": "Chance denominator for an eligible gallery to pierce the cliff."
+  },
+  "structures.foundations": {
+    "min": 0,
+    "max": 1,
+    "description": "When off, reject village pieces requiring an adaptive platform."
+  },
+  "structures.ocean_ruinsSpacing": {
+    "min": 1,
+    "max": 100,
+    "description": "Random-spread spacing cap (chunks) for ocean_ruins."
+  },
+  "structures.shipwrecksSpacing": {
+    "min": 1,
+    "max": 100,
+    "description": "Random-spread spacing cap (chunks) for shipwrecks."
+  },
+  "structures.ocean_monumentsSpacing": {
+    "min": 1,
+    "max": 100,
+    "description": "Random-spread spacing cap (chunks) for ocean_monuments."
+  },
+  "structures.strongholdsSpacing": {
+    "min": 1,
+    "max": 100,
+    "description": "Random-spread spacing cap (chunks) for strongholds."
+  },
+  "structures.ruined_portalsSpacing": {
+    "min": 1,
+    "max": 100,
+    "description": "Random-spread spacing cap (chunks) for ruined_portals."
+  },
+  "structures.desert_pyramidsSpacing": {
+    "min": 1,
+    "max": 100,
+    "description": "Random-spread spacing cap (chunks) for desert_pyramids."
+  },
+  "structures.jungle_templesSpacing": {
+    "min": 1,
+    "max": 100,
+    "description": "Random-spread spacing cap (chunks) for jungle_temples."
+  },
+  "structures.igloosSpacing": {
+    "min": 1,
+    "max": 100,
+    "description": "Random-spread spacing cap (chunks) for igloos."
+  },
+  "structures.swamp_hutsSpacing": {
+    "min": 1,
+    "max": 100,
+    "description": "Random-spread spacing cap (chunks) for swamp_huts."
+  },
+  "structures.pillager_outpostsSpacing": {
+    "min": 1,
+    "max": 100,
+    "description": "Random-spread spacing cap (chunks) for pillager_outposts."
+  },
+  "structures.mineshaftsSpacing": {
+    "min": 1,
+    "max": 100,
+    "description": "Random-spread spacing cap (chunks) for mineshafts."
+  },
+  "structures.trial_chambersSpacing": {
+    "min": 1,
+    "max": 100,
+    "description": "Random-spread spacing cap (chunks) for trial_chambers."
+  },
+  "structures.trail_ruinsSpacing": {
+    "min": 1,
+    "max": 100,
+    "description": "Random-spread spacing cap (chunks) for trail_ruins."
+  },
+  "mobs.caveAllowance": {
+    "min": 1,
+    "max": 12,
+    "description": "Additional local cap for 25 usable cave patches."
+  },
+  "mobs.surfaceAllowance": {
+    "min": 1,
+    "max": 12,
+    "description": "Additional local cap for 25 usable surface patches."
+  },
+  "starterBiomes.plains": {
+    "min": 0,
+    "max": 1,
+    "description": "Include plains in the safe starter pool."
+  },
+  "starterBiomes.forest": {
+    "min": 0,
+    "max": 1,
+    "description": "Include forest in the safe starter pool."
+  },
+  "starterBiomes.birch_forest": {
+    "min": 0,
+    "max": 1,
+    "description": "Include birch_forest in the safe starter pool."
+  },
+  "starterBiomes.taiga": {
+    "min": 0,
+    "max": 1,
+    "description": "Include taiga in the safe starter pool."
+  },
+  "starterBiomes.snowy_plains": {
+    "min": 0,
+    "max": 1,
+    "description": "Include snowy_plains in the safe starter pool."
+  },
+  "starterBiomes.meadow": {
+    "min": 0,
+    "max": 1,
+    "description": "Include meadow in the safe starter pool."
+  },
+  "starterBiomes.savanna": {
+    "min": 0,
+    "max": 1,
+    "description": "Include savanna in the safe starter pool."
+  },
+  "starterBiomes.desert": {
+    "min": 0,
+    "max": 1,
+    "description": "Include desert in the safe starter pool."
+  }
+}
