@@ -14,7 +14,7 @@ final class IslandWaters {
         var p=TerrainProfile.forBiome(i.biomeId());
         int roll=randomInRange(coordinateHash(i.noiseSeed(),313,733),0,99);
         Kind kind=p==TerrainProfile.OCEAN ? Kind.SEA : p.hasSurfaceWater() ? Kind.MARSH :
-                roll<28 ? Kind.LAKE : roll<53 && i.size().ordinal()>=IslandSize.LARGE.ordinal() ? Kind.RIVER : null;
+                roll<BuildTuning.WATER_LAKEPERCENT ? Kind.LAKE : roll<BuildTuning.WATER_LAKEPERCENT+BuildTuning.WATER_RIVERPERCENT && i.size().ordinal()>=IslandSize.LARGE.ordinal() ? Kind.RIVER : null;
         return kind==null ? null : new IslandWaters(i,kind);
     }
     IslandWaters(Island island, Kind k) {
@@ -32,6 +32,7 @@ final class IslandWaters {
         double u=nx*cos+nz*sin, v=nz*cos-nx*sin;
         double noise=valueNoise(i.noiseSeed()^0x6528AF7L,x,z,Math.max(6,Math.min(i.radiusX(),i.radiusZ())/4));
         v+=.095*noise-offset;
+        if(kind==Kind.LAKE){double scale=BuildTuning.WATER_LAKESIZEPERCENT/100.;u/=scale;v/=scale;}
         double d=switch(kind) {
             case RIVER -> Math.max((Math.abs(v-.20*Math.sin(4.4*u+phase)-.065*Math.sin(8*u-phase))-(.045+.018*Math.sin(6*u-phase)))*4,
                                   (Math.abs(u)-.73)*2);

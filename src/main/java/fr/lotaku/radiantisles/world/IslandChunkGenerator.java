@@ -63,15 +63,17 @@ public final class IslandChunkGenerator extends ChunkGenerator {
     public static final MapCodec<IslandChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             BiomeSource.CODEC.fieldOf("biome_source").forGetter(generator -> generator.serializedBiomeSource),
             BiomeSource.CODEC.fieldOf("void_biome_source").forGetter(generator -> generator.serializedVoidBiomeSource),
-            DensityFunction.REFERENCE_CODEC.optionalFieldOf("terrain_density").forGetter(generator -> generator.terrainDensity)
-    ).apply(instance, IslandChunkGenerator::new));
+            DensityFunction.REFERENCE_CODEC.optionalFieldOf("terrain_density").forGetter(generator -> generator.terrainDensity),
+            com.mojang.serialization.Codec.STRING.optionalFieldOf("build_profile","official").forGetter((IslandChunkGenerator g)->BuildTuning.WORLD_KEY)
+    ).apply(instance, (b,v,d,p)->{checkProfile(p);return new IslandChunkGenerator(b,v,d);}));
     public static final MapCodec<IslandChunkGenerator> VOLUME_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             BiomeSource.CODEC.fieldOf("biome_source").forGetter(generator -> generator.serializedBiomeSource),
             BiomeSource.CODEC.fieldOf("void_biome_source").forGetter(generator -> generator.serializedVoidBiomeSource),
             DensityFunction.REFERENCE_CODEC.fieldOf("terrain_density").forGetter(generator -> generator.terrainDensity.orElseThrow()),
             DensityFunction.REFERENCE_CODEC.optionalFieldOf("noodle_density").forGetter(generator -> generator.noodleDensity),
-            Biome.LIST_CODEC.optionalFieldOf("island_biomes").forGetter(g->g.islandBiomes)
-    ).apply(instance, IslandChunkGenerator::volume));
+            Biome.LIST_CODEC.optionalFieldOf("island_biomes").forGetter(g->g.islandBiomes),
+            com.mojang.serialization.Codec.STRING.optionalFieldOf("build_profile","official").forGetter((IslandChunkGenerator g)->BuildTuning.WORLD_KEY)
+    ).apply(instance,(b,v,d,n,h,p)->{checkProfile(p);return volume(b,v,d,n,h);}));
 
     private static final Logger LOGGER = LoggerFactory.getLogger("radiant_isles/worldgen");
 
@@ -132,7 +134,7 @@ public final class IslandChunkGenerator extends ChunkGenerator {
     public static BlockPos starterSpawnPosition(long seed) {
         Island starter = IslandField.starter(seed);
         if (starter == null || !starter.starter()) {
-            throw new IllegalStateException("Radiant Isles starter island was not created");
+            throw new IllegalStateException("Radianite starter island was not created");
         }
 
         BlockPos best = new BlockPos(starter.centerX(), starter.referenceY() + 1, starter.centerZ());
@@ -181,6 +183,8 @@ public final class IslandChunkGenerator extends ChunkGenerator {
         return volumetric ? VOLUME_CODEC : CODEC;
     }
 
+    private static void checkProfile(String p){if(!BuildTuning.WORLD_KEY.equals(p))throw new IllegalArgumentException("Radianite world requires build profile "+p+"; installed: "+BuildTuning.WORLD_KEY);}
+
     private volatile IslandUnderground underground;
 
     IslandUnderground newCaveEngine(RandomState state){
@@ -209,14 +213,14 @@ public final class IslandChunkGenerator extends ChunkGenerator {
         // Dynamic density functions must be bound before they can be compiled.
         // createState is called before terrain/biome work is queued for the world.
         if (volumetric) {
-            underground = newCaveEngine(randomState);
+            underground = BuildTuning.CAVES_ENABLED ? newCaveEngine(randomState) : null;
             this.layoutSeed.set(seed, null, new VolumetricIslandTerrain(randomState, terrainDensity.orElseThrow().value()));
         } else {
             this.layoutSeed.set(seed, terrainDensity.map(holder ->
                     new VanillaIslandTopography(randomState, holder.value())).orElse(null), null);
         }
         layoutSeed.index().catalog=islandBiomes.map(IslandBiomeCatalog::new).orElse(IslandBiomeCatalog.EMPTY);
-        LOGGER.info("Radiant Isles worldgen: mod={} engine={} generator={} density={}",
+        LOGGER.info("Radianite worldgen: mod={} engine={} generator={} density={}",
                 RadiantIslesMod.VERSION, engineId(),
                 volumetric ? "radiant_isles:volume_islands" : "radiant_isles:floating_islands",
                 terrainDensity.map(holder -> holder.unwrapKey().map(key -> key.identifier().toString()).orElse("<inline>"))
@@ -634,12 +638,12 @@ public final class IslandChunkGenerator extends ChunkGenerator {
 
     @Override
     public int getGenDepth() {
-        return islandBiomes.isPresent()?480:GEN_DEPTH;
+        return islandBiomes.isPresent()?BuildTuning.WORLD_TOPEXCLUSIVE-BuildTuning.WORLD_MINY:GEN_DEPTH;
     }
 
     @Override
     public int getMinY() {
-        return islandBiomes.isPresent()?-160:MIN_Y;
+        return islandBiomes.isPresent()?BuildTuning.WORLD_MINY:MIN_Y;
     }
 
     @Override
@@ -649,7 +653,7 @@ public final class IslandChunkGenerator extends ChunkGenerator {
 
     @Override
     public void addDebugScreenInfo(List<String> info, RandomState randomState, BlockPos pos, SamplerContext context) {
-        info.add("Radiant Isles v" + RadiantIslesMod.VERSION + " — " + engineId());
+        info.add("Radianite v" + RadiantIslesMod.VERSION + " — " + engineId());
         Island island = findIslandForBiome(pos.getX(), pos.getY(), pos.getZ(), layoutSeed);
         info.add(island == null ? "Au-dessus du vide" : "Île " + island.size() + " / " + island.biomeId() + " / Y=" + island.referenceY());
         if (DEBUG && island != null) info.add("id=" + Long.toUnsignedString(island.noiseSeed(), 16)

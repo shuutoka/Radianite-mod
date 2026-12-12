@@ -1,30 +1,76 @@
-BIOMES.md
-CHANGED_FILES.txt
-CHANGELOG.md
-EXTERNAL-BIOMES.md
-FOUNDATIONS-VALIDATION.md
-KNOWN_ISSUES.md
-MODRINTH-DRAFT.md
-README.md
-WORLD-HEIGHT-AND-SAVES.md
-gradle.properties
-src/main/java/fr/lotaku/radiantisles/mixin/LowerVegetationMixin.java
-src/main/java/fr/lotaku/radiantisles/mixin/LowerWaterFilterMixin.java
-src/main/java/fr/lotaku/radiantisles/mixin/OreHeightMixin.java
-src/main/java/fr/lotaku/radiantisles/mixin/StructureCheckMixin.java
-src/main/java/fr/lotaku/radiantisles/mixin/StructureGenerationMixin.java
-src/main/java/fr/lotaku/radiantisles/world/CaveRegions.java
-src/main/java/fr/lotaku/radiantisles/world/IslandBiomeCatalog.java
-src/main/java/fr/lotaku/radiantisles/world/IslandChunkGenerator.java
-src/main/java/fr/lotaku/radiantisles/world/IslandField.java
-src/main/java/fr/lotaku/radiantisles/world/IslandGeometry.java
-src/main/java/fr/lotaku/radiantisles/world/IslandStructurePlacement.java
-src/main/java/fr/lotaku/radiantisles/world/IslandStructureSupport.java
-src/main/java/fr/lotaku/radiantisles/world/IslandUnderground.java
-src/main/java/fr/lotaku/radiantisles/world/IslandVolumeEnvelope.java
-src/main/resources/data/radiant_isles/dimension_type/islands.json
-src/main/resources/data/radiant_isles/tags/worldgen/biome/is_plains.json
-src/main/resources/data/radiant_isles/tags/worldgen/biome/surface/biomesoplenty/origin_grass_block.json
-src/main/resources/data/radiant_isles/worldgen/world_preset/floating_islands.json
-src/main/resources/data/radiant_isles/worldgen/world_preset/floating_islands_volume.json
-src/main/resources/radiant_isles.mixins.json
+D ARCHITECTURE.md
+M BIOMES.md
+D CHANGED_FILES.txt
+M CHANGELOG.md
+A CODE_AUDIT.md
+A COMMANDS.md
+D COMPATIBILITY-0.5.5-0.6.1.md
+D COMPATIBILITY-ORIGINAL.md
+M COMPATIBILITY.md
+A CONFIGURATION.md
+M EXTERNAL-BIOMES.md
+D FOUNDATIONS-VALIDATION.md
+A GITHUB-RELEASE.md
+M KNOWN_ISSUES.md
+M MODRINTH-DRAFT.md
+A PERFORMANCE_REPORT.md
+M README.md
+M ROADMAP.md
+D SPAWNING.md
+M TESTING.md
+D VALIDATION.md
+A VALIDATION_REPORT.md
+D WORLD-HEIGHT-AND-SAVES.md
+M build.gradle
+A config-tools/Prepare.java
+A config-tools/schema.json
+A config-tools/templates/data/radiant_isles/dimension_type/islands.json
+A config-tools/templates/data/radiant_isles/worldgen/world_preset/floating_islands.json
+A config-tools/templates/data/radiant_isles/worldgen/world_preset/floating_islands_vanilla_terrain.json
+A config-tools/templates/data/radiant_isles/worldgen/world_preset/floating_islands_volume.json
+M gradle.properties
+A radianite-config.default.json
+A radianite-config.json
+M settings.gradle
+M src/main/java/fr/lotaku/radiantisles/RadiantIslesMod.java
+M src/main/java/fr/lotaku/radiantisles/mixin/HostileSpawnMixin.java
+M src/main/java/fr/lotaku/radiantisles/mixin/MinecraftServerMixin.java
+M src/main/java/fr/lotaku/radiantisles/world/CaveNetwork.java
+M src/main/java/fr/lotaku/radiantisles/world/CaveRegions.java
+M src/main/java/fr/lotaku/radiantisles/world/HostileBalance.java
+M src/main/java/fr/lotaku/radiantisles/world/IslandBiomeCatalog.java
+M src/main/java/fr/lotaku/radiantisles/world/IslandChunkGenerator.java
+M src/main/java/fr/lotaku/radiantisles/world/IslandField.java
+M src/main/java/fr/lotaku/radiantisles/world/IslandGeometry.java
+M src/main/java/fr/lotaku/radiantisles/world/IslandStructurePlacement.java
+M src/main/java/fr/lotaku/radiantisles/world/IslandUnderground.java
+M src/main/java/fr/lotaku/radiantisles/world/IslandVolumeEnvelope.java
+M src/main/java/fr/lotaku/radiantisles/world/IslandWaters.java
+A src/main/java/fr/lotaku/radiantisles/world/MobSettings.java
+M src/main/java/fr/lotaku/radiantisles/world/RiverReach.java
+M src/main/java/fr/lotaku/radiantisles/world/VillageDeck.java
+M src/main/java/fr/lotaku/radiantisles/world/VolumetricIslandTerrain.java
+M src/main/java/fr/lotaku/radiantisles/world/WetAtlas.java
+M src/main/java/fr/lotaku/radiantisles/world/WorldgenTrace.java
+M src/main/resources/assets/radiant_isles/lang/en_us.json
+D src/main/resources/assets/radiant_isles/lang/fr_fr.json
+D src/main/resources/data/radiant_isles/dimension_type/islands.json
+D src/main/resources/data/radiant_isles/worldgen/world_preset/floating_islands.json
+D src/main/resources/data/radiant_isles/worldgen/world_preset/floating_islands_vanilla_terrain.json
+D src/main/resources/data/radiant_isles/worldgen/world_preset/floating_islands_volume.json
+M src/main/resources/fabric.mod.json
+M src/test/java/fr/lotaku/radiantisles/world/WorldgenChecks.java
+A validation/bench-0.5.7.txt
+A validation/bench-0.5.8.txt
+A validation/bopRC.txt
+A validation/check.txt
+A validation/customload-0.txt
+A validation/customload-1.txt
+A validation/invalid.txt
+A validation/large.json
+A validation/restart-0.txt
+A validation/restart-1.txt
+A validation/second-0.5.7.txt
+A validation/second-0.5.8.txt
+A validation/small.json
+A validation/variants.txt

@@ -16,6 +16,18 @@ public final class WorldgenChecks {
     public static void main(String[] args) {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        if (!BuildTuning.OFFICIAL) {
+            for (long seed : new long[]{0,1,-583,123456789,Long.MIN_VALUE}) {
+                var idx = new Index(seed);
+                var spawn = IslandChunkGenerator.starterSpawnPosition(seed);
+                require(idx.columns(spawn.getX(),spawn.getZ()).stream().anyMatch(c->c.island().starter()
+                        && c.island().size().starterEligible() && c.topY()==c.groundY() && c.groundY()==spawn.getY()-1),"unsafe starter");
+                var r=idx.region(0,0);
+                require(r.starter()==1 && r.islands().stream().allMatch(i->i.size().enabled()),"disabled category or missing spawn");
+                System.out.println("Custom seed "+seed+" accepted "+r.accepted()+" spawn "+spawn);
+            }
+            return;
+        }
         int regions = 0, accepted = 0, lakes = 0, oceans = 0, satellites = 0;
         var sizes = new EnumMap<IslandSize, Integer>(IslandSize.class);
         var forms = new EnumMap<Landform, Integer>(Landform.class);

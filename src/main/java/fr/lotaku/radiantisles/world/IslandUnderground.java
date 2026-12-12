@@ -83,7 +83,7 @@ final class IslandUnderground {
     }
     byte[] slice(IslandField.Index field,IslandColumn c,int x,int z){
         var i=c.island();int tier=i.size().ordinal(),bottom=c.bottomY(),top=c.groundY(),thick=top-bottom;
-        if(tier<IslandSize.SMALL.ordinal() || thick<14 || (tier==2 && (i.noiseSeed()&3)!=0))return null;
+        if(!BuildTuning.CAVES_ENABLED || top<BuildTuning.CAVES_MINY || bottom>BuildTuning.CAVES_MAXY || tier<IslandSize.SMALL.ordinal() || thick<14 || (tier==2 && (i.noiseSeed()&3)!=0))return null;
         int roof=c.topY()>top?10:6;
         int a=x>>2,k=z>>2;
         double u=(x&3)*.25,v=(z&3)*.25;
@@ -104,7 +104,7 @@ final class IslandUnderground {
         boolean dry=c.topY()==top && IslandWaters.plan(i)==null;
         long entryRoll=i.noiseSeed()>>>11;
         boolean portal=dry && route!=null && route.mainWidth()>1.05
-                && (entryRoll&3)==0 && Math.abs(route.along())>.48
+                && Long.remainderUnsigned(entryRoll,BuildTuning.CAVES_CLIFFOPENINGONEIN)==0 && Math.abs(route.along())>.48
                 && ((entryRoll&8)==0)==(route.along()>0);
         IslandColumn[] neighbors=null;
         if(rim && !surface){
@@ -116,6 +116,7 @@ final class IslandUnderground {
         for(int by=bottom>>2;by<=(ceiling>>2);by++){
             Node above=corners.at(by+1);
             for(int y=Math.max(bottom,by*4);y<=Math.min(ceiling,by*4+3);y++){
+                if(y<BuildTuning.CAVES_MINY||y>BuildTuning.CAVES_MAXY)continue;
                 int t=y-bottom,cover=top-y;
                 if(pd<1.6 && y>=p.y-p.depth-3 && y<=p.y+5){
                     double sy=(y-p.y)/(double)(y<=p.y?p.depth:5);
@@ -135,8 +136,8 @@ final class IslandUnderground {
                 double strength=Math.min(1,Math.min(thick/44.,Math.min((cover-roof+1)/6.,(t+1)/6.)));
                 if(surface && cover<9 || (noodle==null || tier==2 ? n<.048*strength : lerp(below.vanilla,above.vanilla,f)<0 && strength>.55) || mouth ||
                     route!=null && strength>.35 && route.open(y,lerp(below.chamber,above.chamber,f),lerp(below.a,above.a,f)) ||
-                    tier>=3 && Math.max(Math.abs(lerp(below.a,above.a,f)),Math.abs(lerp(below.b,above.b,f))) < (large?.16:.105)*strength ||
-                    large && thick>=34 && lerp(below.chamber,above.chamber,f) > .53+(1-strength)*.5+(tier==4?.1:0) ||
+                    tier>=3 && Math.max(Math.abs(lerp(below.a,above.a,f)),Math.abs(lerp(below.b,above.b,f))) < (large?.16:.105)*strength*(BuildTuning.CAVES_TUNNELDENSITYPERCENT/100.) ||
+                    large && thick>=34 && lerp(below.chamber,above.chamber,f) > .53+((100-BuildTuning.CAVES_CHAMBERDENSITYPERCENT)*.003)+(1-strength)*.5+(tier==4?.1:0) ||
                     fault<1.1+1.9*Math.sin(Math.PI*t/thick) && t>7 && cover<Math.min(44,thick*.7))
                     out[t]=AIR;
             }

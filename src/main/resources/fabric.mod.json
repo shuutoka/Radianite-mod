@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "radiant_isles",
   "version": "${version}",
-  "name": "Radiant Isles — Vanilla",
-  "description": "Monde Overworld procédural d'îles volantes et d'archipels.",
+  "name": "Radianite Vanilla - Floating Island World Generation",
+  "description": "Explore a seed-generated Overworld of floating islands, archipelagos and caves using existing Minecraft content.",
   "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {

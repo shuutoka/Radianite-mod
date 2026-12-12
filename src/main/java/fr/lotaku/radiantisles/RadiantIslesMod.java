@@ -16,7 +16,8 @@ public final class RadiantIslesMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        LOGGER.info("Radiant Isles {} initialized", VERSION);
+        fr.lotaku.radiantisles.world.MobSettings.register();
+        LOGGER.info("Radianite {} initialized; official profile={} config={}", VERSION,fr.lotaku.radiantisles.world.BuildTuning.OFFICIAL,fr.lotaku.radiantisles.world.BuildTuning.FINGERPRINT);
         if (!Boolean.getBoolean("radiant_isles.debug")) return;
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> {
             var debug = Commands.literal("debug");
@@ -25,7 +26,7 @@ public final class RadiantIslesMod implements ModInitializer {
                     var source = context.getSource();
                     var level = source.getLevel();
                     if (!(level.getChunkSource().getGenerator() instanceof IslandChunkGenerator islands)) {
-                        source.sendFailure(Component.literal("This dimension does not use Radiant Isles."));
+                        source.sendFailure(Component.literal("This dimension does not use Radianite."));
                         return 0;
                     }
                     var pos = BlockPos.containing(source.getPosition());

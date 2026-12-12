@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Places a new Radiant Isles world's initial spawn on its seed-generated starter island. */
+/** Places a new Radianite world's initial spawn on its seed-generated starter island. */
 @Mixin(MinecraftServer.class)
 public abstract class MinecraftServerMixin {
     @Inject(method = "setInitialSpawn", at = @At("HEAD"), cancellable = true)
@@ -34,7 +34,7 @@ public abstract class MinecraftServerMixin {
         levelData.setSpawn(LevelData.RespawnData.of(level.dimension(), starter, 0.0F, 0.0F));
         if (bonusChest && StarterBonusChest.place(level, starter, level.getSeed()).isEmpty()) {
             org.slf4j.LoggerFactory.getLogger("radiant_isles/spawn")
-                    .warn("No dry spot for bonus chest near Radiant Isles spawn {}", starter.toShortString());
+                    .warn("No dry spot for bonus chest near Radianite spawn {}", starter.toShortString());
         }
         ci.cancel();
     }

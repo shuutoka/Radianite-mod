@@ -18,10 +18,10 @@ import java.util.Map;
 /** Candidate placement and spatial queries. One cache per generator/seed. */
 final class IslandField {
     static final boolean DEBUG = Boolean.getBoolean("radiant_isles.debug");
-    static final int GRID_SIZE = 44; // blocks per placement cell, distinct from chunks (16)
+    static final int GRID_SIZE = BuildTuning.LAYOUT_CELLBLOCKS; // blocks per placement cell, distinct from chunks (16)
     static final int REGION_CELLS = 7;
     static final int CELL_JITTER = GRID_SIZE / 2;
-    static final int STACK_CLEARANCE = 12;
+    static final int STACK_CLEARANCE = BuildTuning.LAYOUT_VERTICALCLEARANCE;
     // Max horizontal distance from an origin to any occupied column: two relation
     // hops around an archipelago member, or a single hop around a gigantic island.
     static final int ORIGIN_REACH = 540;
@@ -148,6 +148,7 @@ final class IslandField {
 
         private RejectionReason validate(Candidate candidate) {
             Island island = candidate.island();
+
             if (!validY(island)) return RejectionReason.INVALID_Y;
             if (island.starter()) return RejectionReason.NONE;
             if (primary(candidate)) {
@@ -410,7 +411,7 @@ final class IslandField {
         try {
             return cache.get(key, build::get);
         } catch (ExecutionException ex) {
-            throw new IllegalStateException("Cannot compute Radiant Isles geography", ex.getCause());
+            throw new IllegalStateException("Cannot compute Radianite geography", ex.getCause());
         }
     }
 
@@ -498,7 +499,7 @@ final class IslandField {
         int localZ = Math.floorMod(gridZ, REGION_CELLS);
         int anchorX = 1 + (int) Long.remainderUnsigned(zoneHash >>> 9, REGION_CELLS - 2);
         int anchorZ = 1 + (int) Long.remainderUnsigned(zoneHash >>> 17, REGION_CELLS - 2);
-        boolean clusterZone = zone >= 48;
+        boolean clusterZone = zone >= 100-BuildTuning.LAYOUT_ARCHIPELAGOPERCENT;
         boolean clusterAnchor = clusterZone && localX == anchorX && localZ == anchorZ;
         boolean starterCell = gridX == 0 && gridZ == 0;
 
@@ -602,6 +603,7 @@ final class IslandField {
         int duplicates = 0, clearing = 0;
         var byId = new java.util.LinkedHashMap<Long, Candidate>();
         for (Island island : islands) {
+            if(!island.size().enabled())continue;
             if (!validY(island)) { invalidY++; continue; }
             if (!island.starter() && IslandSkyLayout.intersects(seed, island.centerX(), island.centerZ(),
                     reach(island.radiusX()), reach(island.radiusZ()))) {
@@ -645,13 +647,14 @@ final class IslandField {
                     IslandRole.TWIN, parent.noiseSeed(), referenceY, 0));
         }
 
-        int highChance = archipelago ? 62 : 32;
-        int lowChance = archipelago ? 54 : 28;
+        int highChance = archipelago ? BuildTuning.LAYOUT_CLUSTERUPPERCHANCE : BuildTuning.LAYOUT_UPPERSATELLITECHANCE;
+        int lowChance = archipelago ? BuildTuning.LAYOUT_CLUSTERLOWERCHANCE : BuildTuning.LAYOUT_LOWERSATELLITECHANCE;
         int satelliteLimit = parent.size().ordinal() >= IslandSize.GIGANTIC.ordinal() ? 24
                 : parent.size().ordinal() >= IslandSize.IMMENSE.ordinal() ? 18
                 : parent.size().ordinal() >= IslandSize.LARGE.ordinal() ? 12
                 : parent.size().ordinal() >= IslandSize.MEDIUM.ordinal() ? 7
                 : parent.size().ordinal() >= IslandSize.SMALL.ordinal() ? 4 : 2;
+        satelliteLimit=Math.min(satelliteLimit,BuildTuning.LAYOUT_VERTICALSATELLITELIMIT);
         int highCount = Long.remainderUnsigned(coordinateHash(hash, 0x48, 0x19), 100) < highChance
                 ? 1 + (int) Long.remainderUnsigned(hash >>> 21, satelliteLimit) : 0;
         int lowCount = Long.remainderUnsigned(coordinateHash(hash, 0x94, 0x62), 100) < lowChance
@@ -751,7 +754,7 @@ final class IslandField {
         double parentRadius = radiusToward(parent, Math.cos(angle), Math.sin(angle));
         double satelliteRadius = radiusToward(provisional, -Math.cos(angle), -Math.sin(angle));
         int maximumOverlap = (int) Math.round(Math.min(parentRadius, satelliteRadius) * 0.38);
-        int gap = randomInRange(distanceHash, -maximumOverlap, 56);
+        int gap = randomInRange(distanceHash,-maximumOverlap,BuildTuning.LAYOUT_SATELLITEGAPMAX);
         double distance = parentRadius + satelliteRadius + gap;
         int centerX = parent.centerX() + (int) Math.round(Math.cos(angle) * distance);
         int centerZ = parent.centerZ() + (int) Math.round(Math.sin(angle) * distance);
@@ -759,14 +762,14 @@ final class IslandField {
         int referenceY;
         if (role == IslandRole.HIGH_SATELLITE) {
             referenceY = parent.maximumSurfaceY() + STACK_CLEARANCE
-                    + provisional.surfaceAmplitude() + provisional.effectiveMaximumDepth() + 3;
+                    + provisional.surfaceAmplitude() + provisional.effectiveMaximumDepth() + 3 + BuildTuning.LAYOUT_EXTRAVERTICALOFFSET;
             if (referenceY > 278) return null;
         } else {
             IslandColumn parentColumn = parent.columnAt(centerX, centerZ);
             if (parentColumn == null) parentColumn = parent.columnAt(parent.centerX(), parent.centerZ());
             if (parentColumn == null) return null;
             referenceY = parentColumn.bottomY() - STACK_CLEARANCE - 8
-                    - provisional.surfaceAmplitude() - 3;
+                    - provisional.surfaceAmplitude() - 3 - BuildTuning.LAYOUT_EXTRAVERTICALOFFSET;
             if (referenceY < MIN_Y + provisional.surfaceAmplitude() + provisional.effectiveMaximumDepth() + 6) {
                 return null;
             }
@@ -779,8 +782,8 @@ final class IslandField {
         int gap = Math.max(first.size().minimumGap(), second.size().minimumGap());
         return Math.abs(first.centerX() - second.centerX()) <= reach(first.radiusX()) + reach(second.radiusX()) + gap
                 && Math.abs(first.centerZ() - second.centerZ()) <= reach(first.radiusZ()) + reach(second.radiusZ()) + gap
-                && first.minimumBottomY() <= second.maximumSurfaceY() + STACK_CLEARANCE
-                && second.minimumBottomY() <= first.maximumSurfaceY() + STACK_CLEARANCE;
+                && (!BuildTuning.LAYOUT_VERTICALOVERLAP || first.minimumBottomY() <= second.maximumSurfaceY() + STACK_CLEARANCE
+                && second.minimumBottomY() <= first.maximumSurfaceY() + STACK_CLEARANCE);
     }
 
     static RejectionReason islandPairRejection(Island first, Island second) {
@@ -806,6 +809,7 @@ final class IslandField {
                 if (a == null) continue;
                 IslandColumn b = second.columnAt(x, z);
                 if (b == null) continue;
+                if(!BuildTuning.LAYOUT_VERTICALOVERLAP)return RejectionReason.SPACING;
                 shared = true;
                 if (a.bottomY() <= b.topY() && b.bottomY() <= a.topY()) return RejectionReason.COLLISION;
                 if (a.bottomY() <= b.topY() + STACK_CLEARANCE && b.bottomY() <= a.topY() + STACK_CLEARANCE) {

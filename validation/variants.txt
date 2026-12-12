@@ -1,0 +1,12 @@
+Radianite build profile: custom; world=1160ff9c4aae0fae306febd73f491495e4bda22ddb19f1a8b27d3b9e8a1abd6c; config=31b9af5decb33211a4671a6e64838eeac5215e7d8add355170e501649fb1f447
+[14:49:16] [main/INFO]: [STDOUT]: Custom seed 0 accepted 73 spawn BlockPos{x=-1, y=105, z=14}
+[14:49:16] [main/INFO]: [STDOUT]: Custom seed 1 accepted 70 spawn BlockPos{x=-13, y=62, z=9}
+[14:49:16] [main/INFO]: [STDOUT]: Custom seed -583 accepted 60 spawn BlockPos{x=5, y=75, z=2}
+[14:49:16] [main/INFO]: [STDOUT]: Custom seed 123456789 accepted 72 spawn BlockPos{x=-12, y=76, z=13}
+[14:49:16] [main/INFO]: [STDOUT]: Custom seed -9223372036854775808 accepted 46 spawn BlockPos{x=-2, y=86, z=0}
+Radianite build profile: custom; world=20bbeb129a41e6a8e4680fe8e45b6b61a549faaec4be8a7fe649417e0fee592c; config=90320bd859c0370a08ef8adf53b56de5beb26e3762e3f21fd52304010b8b5ef0
+[14:49:34] [main/INFO]: [STDOUT]: Custom seed 0 accepted 2 spawn BlockPos{x=-14, y=141, z=-31}
+[14:49:37] [main/INFO]: [STDOUT]: Custom seed 1 accepted 2 spawn BlockPos{x=24, y=63, z=6}
+[14:49:39] [main/INFO]: [STDOUT]: Custom seed -583 accepted 4 spawn BlockPos{x=-15, y=51, z=11}
+[14:49:42] [main/INFO]: [STDOUT]: Custom seed 123456789 accepted 2 spawn BlockPos{x=-4, y=46, z=3}
+[14:49:46] [main/INFO]: [STDOUT]: Custom seed -9223372036854775808 accepted 5 spawn BlockPos{x=-11, y=127, z=24}

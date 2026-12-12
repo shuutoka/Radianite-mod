@@ -1,0 +1,5 @@
+[14:50:31] [main/INFO]: Radianite 0.5.8 initialized; official profile=true config=c8b31168fb10094522d5976ef18b4e9d1c2abfef084ffb9577e662cd5d3d73f5
+[14:50:34] [Server thread/INFO]: Radianite worldgen: mod=0.5.8 engine=volume-r053 generator=radiant_isles:volume_islands density=radiant_isles:overworld_relief
+[14:50:34] [Server thread/INFO]: Done (0.366s)! For help, type "help"
+[14:50:42] [Server thread/INFO]: System chat: Sprint completed with 3236 ticks per second, or 0.31 ms per tick
+BENCH ready_ms=8265 VmHWM:	  735848 kB

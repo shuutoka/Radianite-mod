@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "world": {
+    "minY": -192,
+    "topExclusive": 352
+  },
+  "layout": {
+    "cellBlocks": 68,
+    "archipelagoPercent": 52,
+    "verticalOverlap": true,
+    "verticalClearance": 12,
+    "upperSatelliteChance": 32,
+    "lowerSatelliteChance": 28,
+    "clusterUpperChance": 62,
+    "clusterLowerChance": 54,
+    "verticalSatelliteLimit": 24,
+    "satelliteGapMax": 56,
+    "extraVerticalOffset": 0
+  },
+  "caves": {
+    "enabled": true,
+    "ordinary": 80,
+    "lush": 10,
+    "dripstone": 8,
+    "deepDark": 2,
+    "tunnelWidthPercent": 100,
+    "chamberWidthPercent": 100,
+    "minY": -64,
+    "maxY": 319,
+    "tunnelDensityPercent": 100,
+    "chamberDensityPercent": 100,
+    "cliffOpeningOneIn": 4
+  },
+  "biomes": {
+    "external": true,
+    "externalOneIn": 5
+  },
+  "water": {
+    "lakePercent": 28,
+    "riverPercent": 25,
+    "waterfallOneIn": 4,
+    "lakeSizePercent": 100,
+    "deepOceanDepth": 28,
+    "warmOceanDepth": 9,
+    "oceanDepth": 17,
+    "deepCoverage": 85,
+    "oceanCoverage": 78,
+    "riverWidthPercent": 100
+  },
+  "structures": {
+    "adapt": true,
+    "external": true,
+    "villageSpacing": 12,
+    "mansionSpacing": 65,
+    "foundations": true,
+    "ocean_ruinsSpacing": 16,
+    "shipwrecksSpacing": 18,
+    "ocean_monumentsSpacing": 32,
+    "strongholdsSpacing": 48,
+    "ruined_portalsSpacing": 23,
+    "desert_pyramidsSpacing": 16,
+    "jungle_templesSpacing": 16,
+    "igloosSpacing": 18,
+    "swamp_hutsSpacing": 17,
+    "pillager_outpostsSpacing": 18,
+    "mineshaftsSpacing": 1,
+    "trial_chambersSpacing": 18,
+    "trail_ruinsSpacing": 17
+  },
+  "mobs": {
+    "enabled": true,
+    "densityPercent": 100,
+    "radius": 20,
+    "localMax": 8,
+    "caveAllowance": 5,
+    "surfaceAllowance": 7
+  },
+  "categories": {
+    "micro": {
+      "enabled": false,
+      "weight": 600,
+      "minRadius": 2,
+      "maxRadius": 4,
+      "minDepth": 2,
+      "maxDepth": 5,
+      "minY": 48,
+      "maxY": 104,
+      "gap": 1,
+      "starter": false,
+      "reliefPercent": 100
+    },
+    "tiny": {
+      "enabled": false,
+      "weight": 560,
+      "minRadius": 6,
+      "maxRadius": 10,
+      "minDepth": 8,
+      "maxDepth": 15,
+      "minY": 44,
+      "maxY": 116,
+      "gap": 2,
+      "starter": false,
+      "reliefPercent": 100
+    },
+    "small": {
+      "enabled": false,
+      "weight": 300,
+      "minRadius": 16,
+      "maxRadius": 28,
+      "minDepth": 16,
+      "maxDepth": 28,
+      "minY": 40,
+      "maxY": 124,
+      "gap": 4,
+      "starter": false,
+      "reliefPercent": 100
+    },
+    "medium": {
+      "enabled": false,
+      "weight": 180,
+      "minRadius": 29,
+      "maxRadius": 48,
+      "minDepth": 28,
+      "maxDepth": 48,
+      "minY": 28,
+      "maxY": 140,
+      "gap": 8,
+      "starter": false,
+      "reliefPercent": 100
+    },
+    "large": {
+      "enabled": true,
+      "weight": 80,
+      "minRadius": 56,
+      "maxRadius": 72,
+      "minDepth": 88,
+      "maxDepth": 104,
+      "minY": 16,
+      "maxY": 156,
+      "gap": 22,
+      "starter": true,
+      "reliefPercent": 100
+    },
+    "huge": {
+      "enabled": true,
+      "weight": 32,
+      "minRadius": 80,
+      "maxRadius": 144,
+      "minDepth": 108,
+      "maxDepth": 124,
+      "minY": 0,
+      "maxY": 172,
+      "gap": 36,
+      "starter": false,
+      "reliefPercent": 100
+    },
+    "gigantic": {
+      "enabled": true,
+      "weight": 8,
+      "minRadius": 160,
+      "maxRadius": 256,
+      "minDepth": 124,
+      "maxDepth": 150,
+      "minY": -12,
+      "maxY": 188,
+      "gap": 56,
+      "starter": false,
+      "reliefPercent": 100
+    }
+  },
+  "starterBiomes": {
+    "plains": true,
+    "forest": true,
+    "birch_forest": true,
+    "taiga": true,
+    "snowy_plains": true,
+    "meadow": true,
+    "savanna": true,
+    "desert": true
+  }
+}

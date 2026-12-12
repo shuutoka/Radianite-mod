@@ -59,7 +59,7 @@ final class RiverReach {
         routes.sort(Comparator.comparingDouble(Route::score).reversed());
         for(var route:routes){
             int level=route.level; var mask=new LinkedHashMap<Point,Integer>();
-            double width=Math.clamp(Math.min(i.radiusX(),i.radiusZ())*.065,2.4,8);
+            double width=Math.clamp(Math.min(i.radiusX(),i.radiusZ())*.065,2.4,8)*(BuildTuning.WATER_RIVERWIDTHPERCENT/100.);
             for(int j=1;j<route.path.size();j++){
                 var a=route.path.get(j-1);var b=route.path.get(j);
                 int n=Math.max(Math.abs(a.x-b.x),Math.abs(a.z-b.z));
@@ -100,7 +100,7 @@ final class RiverReach {
                 if(prev==null || prev.bed==prev.top && prev.bed>bed)
                     cuts.put(q,new Cut(c.groundY(),c.bottomY(),bed,bed,false));
             }
-            if((coordinateHash(i.noiseSeed(),76,521)&3)==0){
+            if(Long.remainderUnsigned(coordinateHash(i.noiseSeed(),76,521),BuildTuning.WATER_WATERFALLONEIN)==0){
                 var fall=waterfall(cuts,largest,level,get);
                 if(fall!=null)return fall;
             }

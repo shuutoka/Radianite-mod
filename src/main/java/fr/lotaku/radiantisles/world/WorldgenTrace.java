@@ -62,7 +62,7 @@ public final class WorldgenTrace implements AutoCloseable {
 
     private static ScheduledThreadPoolExecutor watchdog() {
         var executor = new ScheduledThreadPoolExecutor(1, r -> {
-            var thread = new Thread(r, "Radiant Isles diagnostics");
+            var thread = new Thread(r, "Radianite diagnostics");
             thread.setDaemon(true);
             return thread;
         });

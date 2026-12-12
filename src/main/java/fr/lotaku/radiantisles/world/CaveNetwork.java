@@ -31,8 +31,10 @@ record CaveNetwork(double cs,double sn,double phase,double radius,double datum,i
         // Tributary and main share a junction, but diverge as they travel.
         double branch=.40*u+8*Math.sin(u/29+phase)-8*Math.sin(phase);
         double d=Math.min(Math.abs(lateral),Math.abs(u)<radius*.82?Math.abs(lateral-branch)*1.24:100);
+        width*=(BuildTuning.CAVES_TUNNELWIDTHPERCENT/100.);
         double tunnel=width*Math.sqrt(Math.max(0,1-d*d/(width*width)));
         double r=tier==3?8:tier==4?16:tier==5?23:29;
+        r*=(BuildTuning.CAVES_CHAMBERWIDTHPERCENT/100.);
         double half=Math.min(depth*.17,tier==3?4:tier==4?8:tier==5?12:15);
         double q=Math.pow((u+.13*radius)/(r*1.52),2)+Math.pow((lateral-2*Math.sin(u/10))/r,2);
         double q2=Math.pow((u-.55*radius)/(r*1.1),2)+Math.pow((lateral-branch*.7)/(r*.8),2);

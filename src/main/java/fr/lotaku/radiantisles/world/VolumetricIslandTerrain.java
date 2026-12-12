@@ -76,7 +76,7 @@ final class VolumetricIslandTerrain {
                 Plan plan = IslandField.memo(plans, island, () -> makePlan(island));
                 var section = plan.envelope().at(x, z);
                 if (section == null) continue;
-                if (field == null) field = profile(x, z, lattice);
+                if (field == null && plan.offsetX==0 && plan.offsetZ==0) field = profile(x, z, lattice);
                 // All earlier islands are already resolved. Own separated runs do
                 // not fight with each other. Nothing depends on neighbor chunks.
                 int blockers = result.size();
@@ -164,7 +164,7 @@ final class VolumetricIslandTerrain {
 
     record Plan(IslandVolumeEnvelope envelope, IslandWaters water, int offsetX, int offsetZ, double anchor, int datum, double rise, double fall) {
         double worldY(double sourceY) {
-            double diff = sourceY - anchor;
+            double diff = (sourceY-anchor)*(envelope.island().size().reliefPercent()/100.);
             double range = diff >= 0 ? rise : fall;
             double distance = Math.abs(diff);
             if (water != null && water.kind == IslandWaters.Kind.SEA) distance = 6 * Math.tanh(distance / 32);

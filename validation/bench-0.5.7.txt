@@ -1,0 +1,3 @@
+[14:49:47] [Server thread/INFO]: Done (0.288s)! For help, type "help"
+[14:49:54] [Server thread/INFO]: System chat: Sprint completed with 3198 ticks per second, or 0.31 ms per tick
+BENCH ready_ms=7099 VmHWM:	  625688 kB

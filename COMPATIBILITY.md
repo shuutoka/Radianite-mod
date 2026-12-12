@@ -1,4 +1,9 @@
-# Release compatibility
-For real 26.3 tests with CTOV, Lios, Terralith and Lithostitched, see [VALIDATION.md](VALIDATION.md). Historical results for the previous releases are preserved in COMPATIBILITY-0.5.5-0.6.1.md and COMPATIBILITY-ORIGINAL.md. Client mods Sodium, Iris and Distant Horizons are untested by this headless suite. No pack-specific dependency was added.
+# Compatibility and saves
 
-Install only one edition at a time; Vanilla and Chocolate share the `radiant_isles` identifier and island engine. Back up existing worlds. Old chunks are not regenerated. Terrain changes may cause seams at chunk borders. Chocolate has additional saved structures; dropping back to Vanilla is not guaranteed to preserve those references, loot or future placement.
+Use one edition and one profile. The stable identifiers are radiant_isles, radiant_isles:floating_islands and radiant_isles:volume_islands. Display text and filenames change independently. No conversion of region files or level.dat is performed.
+
+The current preset uses radiant_isles:islands at −160 through 319. Its build resource and generator agree on dimension height. The geological noise, cave lattice and ore reference remain −64 through 319. Extra height does not add a lower world. Legacy presets and previously serialized dimension types may retain other limits.
+
+Both generator codecs check build_profile. A missing value means official, allowing legacy official saves. Custom terrain settings write a SHA-256 profile identifier. A different profile is rejected during generator decoding. Retain the JAR and JSON: the identifier cannot recreate them. Mob-only edits do not change this key. It does not cover mod lists, code modifications, datapack changes, or legacy villageSpacing JVM overrides. Do not downgrade custom saves: older code cannot enforce this guard. Never use an experimental recovery or safe-mode prompt to convert a mismatched world. Start a fresh save instead.
+
+Biomes O’ Plenty is optional; see [external biomes](EXTERNAL-BIOMES.md). No certification for CTOV, Lios, Terralith or arbitrary datapack replacements. The server-side checks are recorded in [validation](VALIDATION_REPORT.md).

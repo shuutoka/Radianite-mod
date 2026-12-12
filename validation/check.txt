@@ -1,0 +1,6 @@
+Seed 0: 70 ordinary near start, 596 accepted in 9 regions; 1943.2 ms cold / 1.9 ms warm
+Seed 1: 63 ordinary near start, 650 accepted in 9 regions; 781.9 ms cold / 2.6 ms warm
+Seed -583: 38 ordinary near start, 543 accepted in 9 regions; 1587.8 ms cold / 1.6 ms warm
+Seed 123456789: 49 ordinary near start, 550 accepted in 9 regions; 1375.9 ms cold / 2.0 ms warm
+Seed -9223372036854775808: 80 ordinary near start, 693 accepted in 9 regions; 996.5 ms cold / 1.2 ms warm
+Total: 45 regions, 3032 islands, 1206 satellites, 171 lakes, 11 ocean basins; {MICRO=1630, MINIATURE=1009, SMALL=281, MEDIUM=59, LARGE=36, IMMENSE=9, GIGANTIC=8}; forms={ROLLING=50, RIDGE=17, PLATEAU=21, VALLEY=13, PEAK=11}; 6685.2 ms cold / 9.4 ms warm

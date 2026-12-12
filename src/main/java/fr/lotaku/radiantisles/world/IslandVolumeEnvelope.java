@@ -8,6 +8,7 @@ final class IslandVolumeEnvelope {
     private static final double EXTENT = 1.18;
     private static final double EDGE_WIGGLE = 0.12;
     private final Island island;
+    Island island(){return island;}
     private final long seed;
     private final int depth, broadScale, fineScale;
     private final double cos, sin, coreWidth, coreLength;

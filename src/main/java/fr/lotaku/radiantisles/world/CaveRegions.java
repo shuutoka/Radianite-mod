@@ -5,7 +5,7 @@ import net.minecraft.resources.Identifier;
 
 /** One independent ticket per region, identified by island seed and region index. */
 final class CaveRegions {
-    static final int ORDINARY=80,LUSH=10,DRIP=8,DARK=2;
+    static final int ORDINARY=BuildTuning.CAVES_ORDINARY,LUSH=BuildTuning.CAVES_LUSH,DRIP=BuildTuning.CAVES_DRIPSTONE,DARK=BuildTuning.CAVES_DEEPDARK;
     static int count(Island i){return switch(i.size()){case MEDIUM,LARGE->1;case IMMENSE->2;case GIGANTIC->4;default->0;};}
     static int ticket(Island i,int region){
         int n=(int)Long.remainderUnsigned(coordinateHash(i.noiseSeed()^0x2a5457af71L,region,167),ORDINARY+LUSH+DRIP+DARK);
@@ -22,7 +22,7 @@ final class CaveRegions {
         return Long.remainderUnsigned(coordinateHash(i.noiseSeed(),r,983),40)==0 && ticket(i,r)==0;
     }
     static Identifier biome(Island i,int x,int y,int z,int depth){
-        if(depth<14 || count(i)==0)return null;
+        if(!BuildTuning.CAVES_ENABLED || y<BuildTuning.CAVES_MINY || y>BuildTuning.CAVES_MAXY || depth<14 || count(i)==0)return null;
         return switch(ticket(i,region(i,x,y,z))){
             case 0->depth>=24 && y<32 && sulfurTicket(i,region(i,x,y,z)) ? Identifier.withDefaultNamespace("sulfur_caves"):null;
             case 1->LUSH_CAVES_ID; case 2->DRIPSTONE_CAVES_ID;

@@ -19,24 +19,24 @@ import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 
-/** Runtime placement policy. Only the Radiant Isles structure state owns these replacements. */
+/** Runtime placement policy. Only the Radianite structure state owns these replacements. */
 final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
     private static final Map<String, Policy> POLICIES = Map.ofEntries(
-            Map.entry("ocean_ruins",new Policy(16,12,8,2,1)),
-            Map.entry("shipwrecks",new Policy(18,12,10,2,1)),
-            Map.entry("ocean_monuments",new Policy(32,8,34,10,1)),
-            Map.entry("strongholds", new Policy(48, 2, 60, 0, 1)),
-            Map.entry("villages",          new Policy(Math.clamp(Integer.getInteger("radiant_isles.villageSpacing",14),4,64), 20, 14,  0, 1)),
-            Map.entry("ruined_portals",    new Policy(23,  5,  7,  0, 1)),
-            Map.entry("desert_pyramids",   new Policy(16,  8, 16, 13, 1)),
-            Map.entry("jungle_temples",    new Policy(16, 18, 13,  8, 1)),
-            Map.entry("igloos",            new Policy(18, 14, 10,  6, 1)),
-            Map.entry("swamp_huts",        new Policy(17,  8,  9,  8, 1)),
-            Map.entry("pillager_outposts", new Policy(18,  6, 19,  9, 1)),
-            Map.entry("woodland_mansions", new Policy(65,  8, 55, 24, 1)),
-            Map.entry("mineshafts",        new Policy( 1,  1,  0,  0, 3)),
-            Map.entry("trial_chambers",    new Policy(18, 10,  0,  0, 1)),
-            Map.entry("trail_ruins",       new Policy(17, 24, 15,  8, 1))
+            Map.entry("ocean_ruins",new Policy(BuildTuning.STRUCTURES_OCEAN_RUINSSPACING,12,8,2,1)),
+            Map.entry("shipwrecks",new Policy(BuildTuning.STRUCTURES_SHIPWRECKSSPACING,12,10,2,1)),
+            Map.entry("ocean_monuments",new Policy(BuildTuning.STRUCTURES_OCEAN_MONUMENTSSPACING,8,34,10,1)),
+            Map.entry("strongholds", new Policy(BuildTuning.STRUCTURES_STRONGHOLDSSPACING, 2, 60, 0, 1)),
+            Map.entry("villages",          new Policy(Math.clamp(Integer.getInteger("radiant_isles.villageSpacing",BuildTuning.STRUCTURES_VILLAGESPACING),4,64), 20, 14,  0, 1)),
+            Map.entry("ruined_portals",    new Policy(BuildTuning.STRUCTURES_RUINED_PORTALSSPACING,  5,  7,  0, 1)),
+            Map.entry("desert_pyramids",   new Policy(BuildTuning.STRUCTURES_DESERT_PYRAMIDSSPACING,  8, 16, 13, 1)),
+            Map.entry("jungle_temples",    new Policy(BuildTuning.STRUCTURES_JUNGLE_TEMPLESSPACING, 18, 13,  8, 1)),
+            Map.entry("igloos",            new Policy(BuildTuning.STRUCTURES_IGLOOSSPACING, 14, 10,  6, 1)),
+            Map.entry("swamp_huts",        new Policy(BuildTuning.STRUCTURES_SWAMP_HUTSSPACING,  8,  9,  8, 1)),
+            Map.entry("pillager_outposts", new Policy(BuildTuning.STRUCTURES_PILLAGER_OUTPOSTSSPACING,  6, 19,  9, 1)),
+            Map.entry("woodland_mansions", new Policy(BuildTuning.STRUCTURES_MANSIONSPACING,  8, 55, 24, 1)),
+            Map.entry("mineshafts",        new Policy( BuildTuning.STRUCTURES_MINESHAFTSSPACING,  1,  0,  0, 3)),
+            Map.entry("trial_chambers",    new Policy(BuildTuning.STRUCTURES_TRIAL_CHAMBERSSPACING, 10,  0,  0, 1)),
+            Map.entry("trail_ruins",       new Policy(BuildTuning.STRUCTURES_TRAIL_RUINSSPACING, 24, 15,  8, 1))
     );
     private record Policy(int spacing, int probes, int inset, int setback, int frequencyMultiplier) {}
     private record Choice(ChunkPos pos, boolean suitable) {}
@@ -70,6 +70,7 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
     }
 
     static List<Holder<StructureSet>> configure(List<Holder.Reference<StructureSet>> sets, IslandField.Index index) {
+        if(!BuildTuning.STRUCTURES_ADAPT)return new java.util.ArrayList<>(sets);
         var replacements = new java.util.HashMap<Identifier, Holder<StructureSet>>();
         // Outpost exclusions refer to the local Village policy, not the global vanilla grid.
         var byKey = sets.stream().collect(Collectors.toMap(h -> h.key().identifier(), Function.identity()));
@@ -95,6 +96,7 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
         }
         // A datapack can register a new set or reference a vanilla structure from another namespace.
         for(var h:sets){
+            if(!BuildTuning.STRUCTURES_EXTERNAL && !h.key().identifier().getNamespace().equals("minecraft"))continue;
             if(replacements.containsKey(h.key().identifier()) || !(h.value().placement() instanceof RandomSpreadStructurePlacement spread)
                     || access(spread).radiant$islesExclusion().isPresent())continue;
             var entries=h.value().structures();
@@ -105,7 +107,7 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
             if(!village&&!temple)continue;
             var allowed=entries.stream().flatMap(e->e.structure().value().biomes().stream()).flatMap(b->b.unwrapKey().stream())
                     .map(k->k.identifier()).collect(Collectors.toUnmodifiableSet());
-            var policy=village?new Policy(Math.clamp(Integer.getInteger("radiant_isles.villageSpacing",14),4,64),20,14,0,1):POLICIES.get("desert_pyramids");
+            var policy=village?new Policy(Math.clamp(Integer.getInteger("radiant_isles.villageSpacing",BuildTuning.STRUCTURES_VILLAGESPACING),4,64),20,14,0,1):POLICIES.get("desert_pyramids");
             replacements.put(h.key().identifier(),Holder.direct(new StructureSet(entries,new IslandStructurePlacement(spread,policy,village?"villages":"temples",allowed,index,Optional.empty()))));
         }
         // Optional editions may mark their own template pools as island sites.

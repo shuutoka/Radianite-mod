@@ -1,0 +1,11 @@
+world.minY Exception in thread "main" java.lang.IllegalArgumentException: world: dimension bounds must be multiples of 16
+layout.verticalOverlap Exception in thread "main" java.lang.IllegalArgumentException: layout.verticalOverlap: expected boolean
+layout.cellBlocks Exception in thread "main" java.lang.IllegalArgumentException: layout.cellBlocks: outside 36..72
+water.riverPercent Exception in thread "main" java.lang.IllegalArgumentException: water.riverPercent: lake and river probabilities exceed 100%
+categories.small.enabled Exception in thread "main" java.lang.IllegalArgumentException: categories.small.starter: requires an enabled category with a safe footprint
+categories.small.minRadius Exception in thread "main" java.lang.IllegalArgumentException: categories.small.minRadius: exceeds maximum
+biomes.oops Exception in thread "main" java.lang.IllegalArgumentException: biomes.oops: unknown setting
+mobs.radius Exception in thread "main" java.lang.IllegalArgumentException: mobs.radius: required scalar value
+starterBiomes Exception in thread "main" java.lang.IllegalArgumentException: starterBiomes: at least one safe starter biome is required
+syntax Exception in thread "main" java.io.EOFException: End of input at line 1 column 2 path $.
+duplicate Exception in thread "main" java.lang.IllegalArgumentException: .b58/invalid/radianite-config.json.x: duplicate key

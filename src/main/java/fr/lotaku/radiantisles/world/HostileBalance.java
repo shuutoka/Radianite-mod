@@ -9,20 +9,23 @@ import net.minecraft.world.phys.AABB;
 
 /** Local cap on attempted natural spawns only. Never generates a chunk or deletes an entity. */
 public final class HostileBalance {
-    public static final boolean ENABLED=!"vanilla".equalsIgnoreCase(System.getProperty("radiant_isles.hostileMode","balanced"));
-    static final int RADIUS=Math.clamp(Integer.getInteger("radiant_isles.hostileRadius",20),8,32);
-    static final int MAX=Math.clamp(Integer.getInteger("radiant_isles.hostileLocalMax",8),1,32);
-    static final int DENSITY=Math.clamp(Integer.getInteger("radiant_isles.hostileDensity",100),10,400);
+    public static final boolean ENABLED=BuildTuning.MOBS_ENABLED && !"vanilla".equalsIgnoreCase(System.getProperty("radiant_isles.hostileMode","balanced"));
+    static final int RADIUS=Math.clamp(Integer.getInteger("radiant_isles.hostileRadius",BuildTuning.MOBS_RADIUS),8,32);
+    static final int MAX=Math.clamp(Integer.getInteger("radiant_isles.hostileLocalMax",BuildTuning.MOBS_LOCALMAX),1,32);
+    static final int DENSITY=Math.clamp(Integer.getInteger("radiant_isles.hostileDensity",BuildTuning.MOBS_DENSITYPERCENT),10,400);
     private HostileBalance(){}
 
     static int limit(int tier,int area,boolean cave,int biomePercent) {
+        return limit(tier,area,cave,biomePercent,DENSITY);
+    }
+    static int limit(int tier,int area,boolean cave,int biomePercent,int density){
         // area is the number of usable patches among 25 local samples.
         int broad=tier<0?5: tier<2?2:tier==2?4:tier==3?6:8;
-        int local=2+(area*(cave?5:7))/25;
-        return Math.clamp(Math.round(Math.min(broad,local)*DENSITY*biomePercent/10000f),1,MAX);
+        int local=2+(area*(cave?BuildTuning.MOBS_CAVEALLOWANCE:BuildTuning.MOBS_SURFACEALLOWANCE))/25;
+        return Math.clamp(Math.round(Math.min(broad,local)*density*biomePercent/10000f),1,MAX);
     }
 
-    public static boolean allow(IslandChunkGenerator generator,ServerLevel world,BlockPos pos){
+    public static boolean allow(IslandChunkGenerator generator,ServerLevel world,BlockPos pos,int density){
         var box=new AABB(pos).inflate(RADIUS,6,RADIUS);
         // Vanilla's entity index only visits loaded sections. Nearby packs that have just
         // spawned are counted immediately (no stale per-tick count).
@@ -54,7 +57,7 @@ public final class HostileBalance {
             }
         }
         String biome=world.getBiome(pos).unwrapKey().map(k->k.identifier().getPath()).orElse("");
-        int cap=limit(tier,available,cave,biome.equals("lush_caves")||biome.equals("deep_dark")?80:100);
+        int cap=limit(tier,available,cave,biome.equals("lush_caves")||biome.equals("deep_dark")?80:100,density);
         int total=0;
         var host=surface==null?null:surface.island();
         for(var mob:mobs){

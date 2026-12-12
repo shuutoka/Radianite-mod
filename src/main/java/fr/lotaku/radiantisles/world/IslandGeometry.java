@@ -70,10 +70,15 @@ final class IslandGeometry {
             "deep_frozen_ocean", "lukewarm_ocean", "deep_lukewarm_ocean", "warm_ocean",
             "sparse_jungle", "swamp", "mangrove_swamp", "jungle"
     );
-    static final List<Identifier> STARTER_BIOMES = biomeIds(
-            "plains", "forest", "birch_forest", "taiga", "snowy_plains", "meadow",
-            "savanna", "desert"
-    );
+    static final List<Identifier> STARTER_BIOMES = java.util.stream.Stream.of(
+        BuildTuning.STARTERBIOMES_PLAINS ? "plains" : null,
+        BuildTuning.STARTERBIOMES_FOREST ? "forest" : null,
+        BuildTuning.STARTERBIOMES_BIRCH_FOREST ? "birch_forest" : null,
+        BuildTuning.STARTERBIOMES_TAIGA ? "taiga" : null,
+        BuildTuning.STARTERBIOMES_SNOWY_PLAINS ? "snowy_plains" : null,
+        BuildTuning.STARTERBIOMES_MEADOW ? "meadow" : null,
+        BuildTuning.STARTERBIOMES_SAVANNA ? "savanna" : null,
+        BuildTuning.STARTERBIOMES_DESERT ? "desert" : null).filter(java.util.Objects::nonNull).map(Identifier::withDefaultNamespace).toList();
     static final List<Identifier> UNDERGROUND_BIOMES = biomeIds(
             "lush_caves", "dripstone_caves"
     );
@@ -269,8 +274,7 @@ final class IslandGeometry {
         }
 
         static Island starter(int centerX, int centerZ, long hash) {
-            IslandSize size = Long.remainderUnsigned(coordinateHash(hash, 7, 11), 2) == 0
-                    ? IslandSize.SMALL : IslandSize.MEDIUM;
+            IslandSize size = IslandSize.STARTERS[(int)Long.remainderUnsigned(coordinateHash(hash,7,11),IslandSize.STARTERS.length)];
             return generated(centerX, centerZ, hash, size, true);
         }
 
@@ -750,13 +754,13 @@ final class IslandGeometry {
     }
 
     enum IslandSize {
-        MICRO(600, 2, 4, 2, 5, 1, 0, 12, 7, 8, MICRO_BIOMES),
-        MINIATURE(560, 6, 10, 8, 15, 2, 0, 12, 7, 8, MINIATURE_BIOMES),
-        SMALL(300, 16, 28, 16, 28, 4, 0, 12, 7, 8, SMALL_BIOMES),
-        MEDIUM(180, 29, 48, 28, 48, 8, 0, 12, 7, 8, MEDIUM_BIOMES),
-        LARGE(80, 56, 72, 88, 104, 22, 40, 12, 7, 8, LARGE_BIOMES),
-        IMMENSE(32, 80, 144, 108, 124, 36, 56, 12, 7, 8, LARGE_BIOMES),
-        GIGANTIC(8, 160, 256, 124, 150, 56, 72, 40, 24, 24, LARGE_BIOMES);
+        MICRO(BuildTuning.CATEGORIES_MICRO_WEIGHT, BuildTuning.CATEGORIES_MICRO_MINRADIUS, BuildTuning.CATEGORIES_MICRO_MAXRADIUS, BuildTuning.CATEGORIES_MICRO_MINDEPTH, BuildTuning.CATEGORIES_MICRO_MAXDEPTH, BuildTuning.CATEGORIES_MICRO_GAP, 0, 12, 7, 8, MICRO_BIOMES),
+        MINIATURE(BuildTuning.CATEGORIES_TINY_WEIGHT, BuildTuning.CATEGORIES_TINY_MINRADIUS, BuildTuning.CATEGORIES_TINY_MAXRADIUS, BuildTuning.CATEGORIES_TINY_MINDEPTH, BuildTuning.CATEGORIES_TINY_MAXDEPTH, BuildTuning.CATEGORIES_TINY_GAP, 0, 12, 7, 8, MINIATURE_BIOMES),
+        SMALL(BuildTuning.CATEGORIES_SMALL_WEIGHT, BuildTuning.CATEGORIES_SMALL_MINRADIUS, BuildTuning.CATEGORIES_SMALL_MAXRADIUS, BuildTuning.CATEGORIES_SMALL_MINDEPTH, BuildTuning.CATEGORIES_SMALL_MAXDEPTH, BuildTuning.CATEGORIES_SMALL_GAP, 0, 12, 7, 8, SMALL_BIOMES),
+        MEDIUM(BuildTuning.CATEGORIES_MEDIUM_WEIGHT, BuildTuning.CATEGORIES_MEDIUM_MINRADIUS, BuildTuning.CATEGORIES_MEDIUM_MAXRADIUS, BuildTuning.CATEGORIES_MEDIUM_MINDEPTH, BuildTuning.CATEGORIES_MEDIUM_MAXDEPTH, BuildTuning.CATEGORIES_MEDIUM_GAP, 0, 12, 7, 8, MEDIUM_BIOMES),
+        LARGE(BuildTuning.CATEGORIES_LARGE_WEIGHT, BuildTuning.CATEGORIES_LARGE_MINRADIUS, BuildTuning.CATEGORIES_LARGE_MAXRADIUS, BuildTuning.CATEGORIES_LARGE_MINDEPTH, BuildTuning.CATEGORIES_LARGE_MAXDEPTH, BuildTuning.CATEGORIES_LARGE_GAP, 40, 12, 7, 8, LARGE_BIOMES),
+        IMMENSE(BuildTuning.CATEGORIES_HUGE_WEIGHT, BuildTuning.CATEGORIES_HUGE_MINRADIUS, BuildTuning.CATEGORIES_HUGE_MAXRADIUS, BuildTuning.CATEGORIES_HUGE_MINDEPTH, BuildTuning.CATEGORIES_HUGE_MAXDEPTH, BuildTuning.CATEGORIES_HUGE_GAP, 56, 12, 7, 8, LARGE_BIOMES),
+        GIGANTIC(BuildTuning.CATEGORIES_GIGANTIC_WEIGHT, BuildTuning.CATEGORIES_GIGANTIC_MINRADIUS, BuildTuning.CATEGORIES_GIGANTIC_MAXRADIUS, BuildTuning.CATEGORIES_GIGANTIC_MINDEPTH, BuildTuning.CATEGORIES_GIGANTIC_MAXDEPTH, BuildTuning.CATEGORIES_GIGANTIC_GAP, 72, 40, 24, 24, LARGE_BIOMES);
 
         final int weight;
         final int minimumRadius;
@@ -826,27 +830,27 @@ final class IslandGeometry {
             return coneNoiseScale;
         }
 
-        int minimumSurfaceY() {
+        int minimumSurfaceY(){
             return switch (this) {
-                case MICRO -> 48;
-                case MINIATURE -> 44;
-                case SMALL -> 40;
-                case MEDIUM -> 28;
-                case LARGE -> 16;
-                case IMMENSE -> 0;
-                case GIGANTIC -> -12;
+                case MICRO -> BuildTuning.CATEGORIES_MICRO_MINY;
+                case MINIATURE -> BuildTuning.CATEGORIES_TINY_MINY;
+                case SMALL -> BuildTuning.CATEGORIES_SMALL_MINY;
+                case MEDIUM -> BuildTuning.CATEGORIES_MEDIUM_MINY;
+                case LARGE -> BuildTuning.CATEGORIES_LARGE_MINY;
+                case IMMENSE -> BuildTuning.CATEGORIES_HUGE_MINY;
+                case GIGANTIC -> BuildTuning.CATEGORIES_GIGANTIC_MINY;
             };
         }
 
-        int maximumSurfaceY() {
+        int maximumSurfaceY(){
             return switch (this) {
-                case MICRO -> 104;
-                case MINIATURE -> 116;
-                case SMALL -> 124;
-                case MEDIUM -> 140;
-                case LARGE -> 156;
-                case IMMENSE -> 172;
-                case GIGANTIC -> 188;
+                case MICRO -> BuildTuning.CATEGORIES_MICRO_MAXY;
+                case MINIATURE -> BuildTuning.CATEGORIES_TINY_MAXY;
+                case SMALL -> BuildTuning.CATEGORIES_SMALL_MAXY;
+                case MEDIUM -> BuildTuning.CATEGORIES_MEDIUM_MAXY;
+                case LARGE -> BuildTuning.CATEGORIES_LARGE_MAXY;
+                case IMMENSE -> BuildTuning.CATEGORIES_HUGE_MAXY;
+                case GIGANTIC -> BuildTuning.CATEGORIES_GIGANTIC_MAXY;
             };
         }
 
@@ -906,11 +910,46 @@ final class IslandGeometry {
             return MEDIUM;
         }
 
+        int reliefPercent(){
+            return switch (this) {
+                case MICRO -> BuildTuning.CATEGORIES_MICRO_RELIEFPERCENT;
+                case MINIATURE -> BuildTuning.CATEGORIES_TINY_RELIEFPERCENT;
+                case SMALL -> BuildTuning.CATEGORIES_SMALL_RELIEFPERCENT;
+                case MEDIUM -> BuildTuning.CATEGORIES_MEDIUM_RELIEFPERCENT;
+                case LARGE -> BuildTuning.CATEGORIES_LARGE_RELIEFPERCENT;
+                case IMMENSE -> BuildTuning.CATEGORIES_HUGE_RELIEFPERCENT;
+                case GIGANTIC -> BuildTuning.CATEGORIES_GIGANTIC_RELIEFPERCENT;
+            };
+        }
+        boolean enabled(){
+            return switch (this) {
+                case MICRO -> BuildTuning.CATEGORIES_MICRO_ENABLED;
+                case MINIATURE -> BuildTuning.CATEGORIES_TINY_ENABLED;
+                case SMALL -> BuildTuning.CATEGORIES_SMALL_ENABLED;
+                case MEDIUM -> BuildTuning.CATEGORIES_MEDIUM_ENABLED;
+                case LARGE -> BuildTuning.CATEGORIES_LARGE_ENABLED;
+                case IMMENSE -> BuildTuning.CATEGORIES_HUGE_ENABLED;
+                case GIGANTIC -> BuildTuning.CATEGORIES_GIGANTIC_ENABLED;
+            };
+        }
+        boolean starterEligible(){
+            return switch (this) {
+                case MICRO -> BuildTuning.CATEGORIES_MICRO_STARTER;
+                case MINIATURE -> BuildTuning.CATEGORIES_TINY_STARTER;
+                case SMALL -> BuildTuning.CATEGORIES_SMALL_STARTER;
+                case MEDIUM -> BuildTuning.CATEGORIES_MEDIUM_STARTER;
+                case LARGE -> BuildTuning.CATEGORIES_LARGE_STARTER;
+                case IMMENSE -> BuildTuning.CATEGORIES_HUGE_STARTER;
+                case GIGANTIC -> BuildTuning.CATEGORIES_GIGANTIC_STARTER;
+            };
+        }
+        static final IslandSize[] ACTIVE=java.util.Arrays.stream(values()).filter(IslandSize::enabled).toArray(IslandSize[]::new);
+        static final IslandSize[] STARTERS=java.util.Arrays.stream(ACTIVE).filter(IslandSize::starterEligible).toArray(IslandSize[]::new);
+        static final int TOTAL=java.util.Arrays.stream(ACTIVE).mapToInt(s->s.weight).sum();
         static IslandSize fromHash(long hash) {
-            int totalWeight = 0;
-            for (IslandSize size : values()) totalWeight += size.weight;
+            int totalWeight=TOTAL;
             int roll = (int) Long.remainderUnsigned(hash, totalWeight);
-            for (IslandSize size : values()) {
+            for (IslandSize size : ACTIVE) {
                 if (roll < size.weight) return size;
                 roll -= size.weight;
             }

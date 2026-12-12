@@ -18,10 +18,13 @@ abstract class HostileSpawnMixin {
             "Lnet/minecraft/world/level/NaturalSpawner;spawnCategoryForChunk(Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/LevelChunk;Lnet/minecraft/world/level/NaturalSpawner$SpawnPredicate;Lnet/minecraft/world/level/NaturalSpawner$AfterSpawnCallback;)V"))
     private static void radiant$balance(MobCategory category, ServerLevel level, LevelChunk chunk,
             NaturalSpawner.SpawnPredicate original, NaturalSpawner.AfterSpawnCallback after, Operation<Void> invoke) {
-        if(category==MobCategory.MONSTER && HostileBalance.ENABLED
+        if(category==MobCategory.MONSTER
                 && level.getChunkSource().getGenerator() instanceof IslandChunkGenerator islands) {
+            var settings=fr.lotaku.radiantisles.world.MobSettings.get(level);
+            if(!settings.enabled()){invoke.call(category,level,chunk,original,after);return;}
+            int density=settings.density();
             invoke.call(category,level,chunk,(NaturalSpawner.SpawnPredicate)(type,world,pos,source)->
-                    original.test(type,world,pos,source) && HostileBalance.allow(islands,world,pos),after);
+                    original.test(type,world,pos,source) && HostileBalance.allow(islands,world,pos,density),after);
         } else invoke.call(category,level,chunk,original,after);
     }
 }

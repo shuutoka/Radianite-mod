@@ -1,2 +1,5 @@
-# Testing
-See [VALIDATION.md](VALIDATION.md) for reproduction context, sampled seeds, release checks and open questions. To run static and region tests with JDK 25, use `./gradlew build` (Windows: `.\gradlew.bat build`). The built-in `worldgenChecks` task is also callable by itself. Use a new world and record the edition, seed, coordinates, pack list and latest.log for any reports. Natural hostile tuning is documented in [SPAWNING.md](SPAWNING.md).
+# Reproduce checks
+
+Run ./gradlew clean build on JDK 25 or .\gradlew.bat clean build on Windows. The check task runs WorldgenChecks. To rerun it explicitly use ./gradlew worldgenChecks. The default test checks five seeds, reverse generation order and placement. Custom profiles check starter and category invariants rather than assuming every category is enabled.
+
+Repeat with the example profiles under validation/ by copying one over radianite-config.json before a clean build. Restore radianite-config.default.json over the editable file afterward. Run the server and manual scenarios in VALIDATION_REPORT.md on separate saves. Compare profile hashes in startup logs.

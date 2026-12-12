@@ -50,7 +50,7 @@ final class IslandBiomeCatalog {
         var list=buckets.get(cave?"cave":TerrainProfile.forBiome(original).name());
         if(list==null)return original;
         long h=coordinateHash(island.noiseSeed(),region,0x1af37);
-        if(Long.remainderUnsigned(h,5)!=0)return original;
+        if(!BuildTuning.BIOMES_EXTERNAL || Long.remainderUnsigned(h,BuildTuning.BIOMES_EXTERNALONEIN)!=0)return original;
         return list.get((int)Long.remainderUnsigned(h>>>8,list.size()));
     }
 }

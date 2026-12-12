@@ -37,14 +37,14 @@ final class WetAtlas {
     for(int k=0;k<n;k++)if(dist[k]>=3){score[k]+=1.4f/(dist[k]-1);ranked[count++]=score[k];}
     Arrays.sort(ranked,0,count);
     boolean sea=w.kind==IslandWaters.Kind.SEA,deep=i.biomeId().getPath().contains("deep");
-    double target=(sea?(deep?.85:.78):i.biomeId().getPath().contains("mangrove")?.47:.53)
+    double target=(sea?(deep?BuildTuning.WATER_DEEPCOVERAGE/100.:BuildTuning.WATER_OCEANCOVERAGE/100.):i.biomeId().getPath().contains("mangrove")?.47:.53)
         +.08*(unitDouble(coordinateHash(i.noiseSeed(),74,3))-.5);
     float cutoff=count==0?0:ranked[Math.clamp((int)Math.round(area*target)-1,0,count-1)];
     for(int k=0;k<n;k++){
         if(dist[k]==0)continue;
         if(dist[k]==1){depth[k]=-128;continue;}
         if(dist[k]==2 || score[k]>cutoff){depth[k]=0;continue;}
-        int cap=sea?(deep?28:i.biomeId().getPath().contains("warm")?9:17):4;
+        int cap=sea?(deep?BuildTuning.WATER_DEEPOCEANDEPTH:i.biomeId().getPath().contains("warm")?BuildTuning.WATER_WARMOCEANDEPTH:BuildTuning.WATER_OCEANDEPTH):4;
         depth[k]=(byte)Math.min(depth[k],1+(int)((cap-1)*Math.min(1,(dist[k]-2)*.24)*smoothstep(clamp01((cutoff-score[k])*.85))));
     }
     // Depth is constrained by the *actual* shoreline including internal islets, not only

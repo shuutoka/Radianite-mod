@@ -120,6 +120,7 @@ public final class VillageDeck {
             for(var dir:List.of(d,d.getOpposite()))for(int i=1;i<=3;i++){var q=p.relative(dir,i);if(!piece.getBoundingBox().isInside(q)||cells.containsKey(key(q)))break;
                 var c=field.columnOn(host.island(),q.getX(),q.getZ());if(c==null||c.groundY()<p.getY()-5||c.groundY()>=p.getY()-i)break;
                 out.put(q.below(i),wood.stairs.defaultBlockState().setValue(StairBlock.FACING,dir.getOpposite()));}}
+        if(!BuildTuning.STRUCTURES_FOUNDATIONS && !out.isEmpty())return BAD;
         return new Plan(true,Map.copyOf(out));
     }
     private static int widthAcross(BlockPos p,Map<Long,BlockPos> cells){
