@@ -1,2 +1,0 @@
-[14:50:38] [main/INFO]: Radianite 0.5.8 initialized; official profile=true config=c8b31168fb10094522d5976ef18b4e9d1c2abfef084ffb9577e662cd5d3d73f5
-java.lang.IllegalArgumentException: Radianite world requires build profile 1160ff9c4aae0fae306febd73f491495e4bda22ddb19f1a8b27d3b9e8a1abd6c; installed: official

@@ -1,6 +1,0 @@
-[14:49:34] [main/INFO]: Radianite 0.5.8 initialized; official profile=true config=c8b31168fb10094522d5976ef18b4e9d1c2abfef084ffb9577e662cd5d3d73f5
-[14:49:37] [Server thread/INFO]: Radianite worldgen: mod=0.5.8 engine=volume-r053 generator=radiant_isles:volume_islands density=radiant_isles:overworld_relief
-[14:49:38] [Server thread/INFO]: Done (0.774s)! For help, type "help"
-[14:49:38] [Server thread/INFO]: System chat: Radianite regulation=false (build default=true), density=0.5 (build default=1.0), custom=true, radius=20, local cap=8
-[14:49:38] [Server thread/INFO]: System chat: Radianite regulation=true (build default=true), density=1.0 (build default=1.0), custom=false, radius=20, local cap=8
-[14:49:38] [Server thread/INFO]: System chat: Radianite regulation=true (build default=true), density=1.0 (build default=1.0), custom=false, radius=20, local cap=8
