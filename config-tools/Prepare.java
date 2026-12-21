@@ -33,7 +33,7 @@ public class Prepare {
         Path root=Path.of(args[0]),out=Path.of(args[1]),tools=root.resolve("config-tools");
         var schema=load(tools.resolve("schema.json"));var config=load(root.resolve("radianite-config.json"));var ref=load(root.resolve("radianite-config.default.json"));
         var m=new TreeMap<String,JsonElement>();var defaults=new TreeMap<String,JsonElement>();flatten(config,"",m);flatten(ref,"",defaults);
-        if(!hash(defaults.toString()).equals("8ad1beeabe2f63a5f8a92899930ac9bfa519df58a509d75531a83d4d9bd04bba"))fail("radianite-config.default.json","reference has been changed");
+        if(!hash(defaults.toString()).equals("c3c9429cbf1e3f0cb29b90c84014c352100089db7e4051b8fa74e70fdbad58e4"))fail("radianite-config.default.json","reference has been changed");
         StringBuilder java=new StringBuilder("package fr.lotaku.radiantisles.world;\npublic final class BuildTuning { private BuildTuning() {}\n");
         for(String k:m.keySet())if(!schema.has(k))fail(k,"unknown setting");
         for(String k:schema.keySet()){
@@ -65,12 +65,20 @@ public class Prepare {
         if(n.applyAsInt("world.minY")%16!=0||n.applyAsInt("world.topExclusive")%16!=0)fail("world","dimension bounds must be multiples of 16");
         if(n.applyAsInt("water.lakePercent")+n.applyAsInt("water.riverPercent")>100)fail("water.riverPercent","lake and river probabilities exceed 100%");
         if(List.of("ordinary","lush","dripstone","deepDark").stream().mapToInt(s->n.applyAsInt("caves."+s)).sum()==0)fail("caves","empty biome ticket pool");
+        int top=n.applyAsInt("snow.top"), thickness=n.applyAsInt("snow.thickness"),min=n.applyAsInt("snow.minimum");
+        int roof=n.applyAsInt("lower.roof"),variation=n.applyAsInt("lower.variation"),bottom=n.applyAsInt("world.minY");
+        int lowest=top-n.applyAsInt("snow.upperAmplitude")-thickness+1;
+        if(min>thickness || top+n.applyAsInt("snow.upperAmplitude")+n.applyAsInt("snow.clearance")>=-64
+                || lowest<=bottom)fail("snow","invalid thickness or island clearance");
+        if(roof+variation+n.applyAsInt("lower.separation")>=lowest || roof-variation-bottom<52)
+            fail("lower","leave at least 52 blocks of rock and the specified gap below snow");
         String fingerprint=hash(m.toString());var world=new TreeMap<>(m);var refWorld=new TreeMap<>(defaults);
-        for(var map:List.of(world,refWorld))map.keySet().removeIf(k->k.startsWith("mobs."));
+        for(var map:List.of(world,refWorld))map.keySet().removeIf(k->k.startsWith("maps.")||k.startsWith("mobs.")||k.startsWith("ember.")||k.startsWith("gameplay."));
         String profile=world.equals(refWorld)?"official":hash(world.toString());
         java.append("public static final String WORLD_KEY=\""+profile+"\", FINGERPRINT=\""+fingerprint+"\"; public static final boolean OFFICIAL="+m.equals(defaults)+";\n}");
         Path src=out.resolve("java/fr/lotaku/radiantisles/world/BuildTuning.java");Files.createDirectories(src.getParent());Files.writeString(src,java);
         Path res=out.resolve("resources");Files.createDirectories(res);Files.writeString(res.resolve("radianite-config.json"),JSON.toJson(config)+"\n");
+        ChocolateProfile.generate(tools,res,config);
         Path templates=tools.resolve("templates");
         try(var paths=Files.walk(templates)){for(Path p:paths.filter(Files::isRegularFile).toList()){
             var o=load(p);

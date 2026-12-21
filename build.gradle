@@ -68,7 +68,7 @@ def prepareProfile = tasks.register('prepareRadianiteProfile', JavaExec) {
     dependsOn tasks.named('configCompilerClasses')
     classpath = sourceSets.configCompiler.runtimeClasspath
     mainClass = 'Prepare'
-    inputs.files('radianite-config.json','radianite-config.default.json','config-tools/schema.json')
+    inputs.files('radianite-config.json','radianite-config.default.json','config-tools/schema.json','config-tools/cooking.json')
     inputs.dir('config-tools/templates')
     def target = layout.buildDirectory.dir('generated/radianite')
     outputs.dir(target)

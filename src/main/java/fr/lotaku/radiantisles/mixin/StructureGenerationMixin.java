@@ -50,7 +50,7 @@ abstract class StructureGenerationMixin {
                     templates, seed, pos, references, height, valid);
         }
         var type = holder.unwrapKey().map(key -> key.identifier().toString()).orElse("unregistered");
-        if (!islands.couldHostStructure(pos)) {
+        if ((!islands.couldHostStructure(pos) && !islands.lowerCity(structure))) {
             islands.recordVoidStructure(type);
             return StructureStart.INVALID_START;
         }

@@ -70,8 +70,16 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
     }
 
     static List<Holder<StructureSet>> configure(List<Holder.Reference<StructureSet>> sets, IslandField.Index index) {
-        if(!BuildTuning.STRUCTURES_ADAPT)return new java.util.ArrayList<>(sets);
+        
         var replacements = new java.util.HashMap<Identifier, Holder<StructureSet>>();
+        if(index.volume!=null && BuildTuning.LOWER_ENABLED && BuildTuning.LOWER_CITIES)for(var h:sets){
+            if(h.key().identifier().equals(Identifier.withDefaultNamespace("ancient_cities"))){
+                var spread=new RandomSpreadStructurePlacement(BuildTuning.LOWER_CITYSPACING,8,
+                    net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR,20083232);
+                replacements.put(h.key().identifier(),Holder.direct(new StructureSet(h.value().structures(),spread)));
+            }
+        }
+        if(!BuildTuning.STRUCTURES_ADAPT)return sets.stream().map(h -> replacements.getOrDefault(h.key().identifier(), h)).toList();
         // Outpost exclusions refer to the local Village policy, not the global vanilla grid.
         var byKey = sets.stream().collect(Collectors.toMap(h -> h.key().identifier(), Function.identity()));
         for (String id : List.of("ocean_ruins","shipwrecks","ocean_monuments","strongholds", "villages", "ruined_portals", "desert_pyramids", "jungle_temples", "igloos",
@@ -119,7 +127,7 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
             var allowed=entries.stream().flatMap(e->e.structure().value().biomes().stream())
                 .flatMap(b->b.unwrapKey().stream()).map(k->k.identifier()).collect(Collectors.toUnmodifiableSet());
             replacements.put(h.key().identifier(),Holder.direct(new StructureSet(entries,new IslandStructurePlacement(
-                spread,new Policy(spread.spacing(),12,6,3,1),"island_site",allowed,index,access(spread).radiant$islesExclusion()))));
+                spread,new Policy(spread.spacing(),12,6,3,1),h.key().identifier().getPath(),allowed,index,access(spread).radiant$islesExclusion()))));
         }
         return sets.stream().map(h -> replacements.getOrDefault(h.key().identifier(), h)).toList();
     }
@@ -146,7 +154,31 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
         return super.applyAdditionalChunkRestrictions(x, z, seed);
     }
 
-    private Choice choice(int x, int z) {
+    private Choice choice(int x,int z){
+        var current=rawChoice(x,z);
+        int gap=BuildTuning.STRUCTURES_PORTALGAP;
+        if(!setName.equals("ruined_portals") || !current.suitable() || gap<=0)return current;
+        var pos=current.pos();
+        int x0=pos.getMiddleBlockX(),z0=pos.getMiddleBlockZ();
+        // Compare only higher-priority raw neighbors. Never recursively ask who won.
+        int span=spacing()*16;
+        long priority=coordinateHash(index.seed^salt(),x0,z0);
+        for(int gx=Math.floorDiv(x0-gap,span);gx<=Math.floorDiv(x0+gap,span);gx++)
+            for(int gz=Math.floorDiv(z0-gap,span);gz<=Math.floorDiv(z0+gap,span);gz++){
+                var near=rawChoice(gx*spacing(),gz*spacing());
+                if(!near.suitable()||near.pos().equals(pos))continue;
+                int u=near.pos().getMiddleBlockX(),v=near.pos().getMiddleBlockZ();
+                if(Math.hypot(u-x0,v-z0)>=gap)continue;
+                long rank=coordinateHash(index.seed^salt(),u,v);
+                if(rank>priority || rank==priority && (u>x0||u==x0&&v>z0))continue;
+                var host=index.hostSurface(x0,z0,c->biomes.contains(index.biome(c.island())));
+                var other=index.hostSurface(u,v,c->biomes.contains(index.biome(c.island())));
+                if(host!=null && other!=null && host.island().equals(other.island()))return new Choice(pos,false);
+            }
+        return current;
+    }
+
+    private Choice rawChoice(int x, int z) {
         int gx = Math.floorDiv(x, spacing()), gz = Math.floorDiv(z, spacing());
         long key = ((long) gx << 32) | (gz & 0xffffffffL);
         var cached = choices.getIfPresent(key);
@@ -169,6 +201,24 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
             result = villageChoice(vanilla, startX + padding, startZ + padding, span, regionSeed);
             choices.put(key, result);
             return result;
+        }
+        if(setName.equals("igloopond") || setName.equals("treerock")){
+            // Start near the interior of a compatible island, rather than a random fringe.
+            var hosts=index.islandsWithCenters(startX*16,startZ*16,(startX+spacing())*16-1,
+                (startZ+spacing())*16-1,IslandSize.SMALL,biomes);
+            hosts.sort(java.util.Comparator.comparingInt((IslandGeometry.Island a)->Math.min(a.radiusX(),a.radiusZ())).reversed()
+                .thenComparingLong(a->a.noiseSeed()^regionSeed));
+            int probes=0;
+            outer:for(var host:hosts)for(int[] delta:new int[][]{{0,0},{1,0},{0,1},{-1,0},{0,-1}}){
+                int cx=(host.centerX()>>4)+delta[0],cz=(host.centerZ()>>4)+delta[1];
+                if(Math.floorDiv(cx,spacing())!=gx || Math.floorDiv(cz,spacing())!=gz)continue;
+                if(++probes>10)break outer;
+                var candidate=new ChunkPos(cx,cz);
+                if(hasSite(candidate)){
+                    result=new Choice(candidate,true);
+                    choices.put(key,result);return result;
+                }
+            }
         }
         for (int i = 0; i < policy.probes(); i++) {
             long hash = coordinateHash(regionSeed, i, 0x531FA);
@@ -254,8 +304,8 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
             low = Math.min(low, column.groundY());
             high = Math.max(high, column.groundY());
         }
-        if (high - low > 12) return Double.NEGATIVE_INFINITY;
-        return Math.min(inset, 68) - (high - low) * 3.2
+        if (high - low > 9) return Double.NEGATIVE_INFINITY;
+        return Math.min(inset, 68) - (high - low) * 4.5
                 + ((coordinateHash(regionSeed, pos.x(), pos.z()) >>> 60) * 0.045);
     }
 
@@ -274,6 +324,7 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
         if (!index.couldHaveBiome(x, z, biomes)) return false;
         var columns = index.columns(x, z);
         if (columns.isEmpty()) return false;
+        if(setName.equals("floating_plants"))return columns.stream().anyMatch(c->c.topY()>c.groundY());
         var surface = index.hostSurface(x,z,c->biomes.contains(index.biome(c.island())));
         if(surface==null)return false;
         var island = surface.island();
@@ -290,6 +341,17 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
         if(setName.equals("trial_chambers")) {
             for(var c:columns) if(c.groundY()-c.bottomY()>58) return true;
             return false;
+        }
+        if(setName.equals("treerock") || setName.equals("igloopond")){
+            int reach=setName.equals("treerock")?3:6;
+            int lo=surface.groundY(),hi=lo;
+            if(surface.topY()!=lo)return false;
+            for(int dx:new int[]{-reach,reach})for(int dz:new int[]{-reach,reach}){
+                var edge=index.columnOn(island,x+dx,z+dz);
+                if(edge==null || edge.topY()!=edge.groundY())return false;
+                lo=Math.min(lo,edge.groundY());hi=Math.max(hi,edge.groundY());
+            }
+            return hi-lo<=(reach==3?3:5);
         }
         boolean wetSite = setName.equals("swamp_huts");
         return wetSite || surface.topY() <= surface.groundY() + 1;

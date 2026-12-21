@@ -27,6 +27,14 @@ abstract class JigsawVillageMixin {
             boolean expand, Optional<Heightmap.Types> projection, JigsawStructure.MaxDistance distance,
             PoolAliasLookup aliases, DimensionPadding padding, LiquidSettings liquid,
             Operation<Optional<Structure.GenerationStub>> original) {
+        if(context.chunkGenerator() instanceof IslandChunkGenerator islands && islands.lowerCity((Structure)(Object)this)){
+            if(context.biomeResolver().getNoiseBiome(origin.getX()>>2,origin.getY()>>2,origin.getZ()>>2)
+                    .is(net.minecraft.world.level.biome.Biomes.DEEP_DARK)){
+                var high=original.call(context,pool,start,depth,origin,expand,projection,distance,aliases,padding,liquid);
+                if(high.isPresent() && context.isValidBiome(high.get()))return high;
+            }
+            return original.call(context,pool,start,depth,origin.atY(islands.getMinY()+46),expand,projection,distance,aliases,padding,liquid);
+        }
         if (context.chunkGenerator() instanceof IslandChunkGenerator islands && pool.unwrapKey().map(key ->
                 key.identifier().getNamespace().equals("minecraft") && key.identifier().getPath().startsWith("village/"))
                 .orElse(false)) {
@@ -34,7 +42,7 @@ abstract class JigsawVillageMixin {
             depth = radius < 34 ? Math.min(depth,4) : Math.min(7,depth+(radius>72?2:0));
             // Try real vanilla layouts at this site before giving up on an otherwise viable island.
             int target=radius<32?2:radius<49?5:radius<73?8:radius<95?12:20;
-            int bestHomes=0;
+            int bestScore=Integer.MIN_VALUE;
             Optional<Structure.GenerationStub> best=Optional.empty();
             for(int attempt=0;attempt<8;attempt++){
                 int fit=Math.max(22,radius-attempt*2);
@@ -43,12 +51,15 @@ abstract class JigsawVillageMixin {
                 if(proposal.isEmpty())continue;
                 var stub=proposal.get();
                 if(!context.isValidBiome(stub))continue;
-                var pieces=stub.getPiecesBuilder();
-                int homes=islands.villageHomes(pieces,(Structure)(Object)this,context.chunkPos());
-                if(homes>bestHomes){
-                    bestHomes=homes;best=Optional.of(new Structure.GenerationStub(stub.position(),com.mojang.datafixers.util.Either.right(pieces)));
-                    if(homes>=target)return best;
-                }
+                var layout=fr.lotaku.radiantisles.world.VillageLayout.assess(stub.getPiecesBuilder());
+                if(layout.buildings()==0 || layout.score()<=bestScore)continue;
+                // A failed proposal retries the vanilla pools, including smaller house variants.
+                var pieces=layout.pieces();
+                int homes=islands.villageHomes(pieces,(Structure)(Object)this,context);
+                if(homes<1)continue;
+                bestScore=layout.score();
+                best=Optional.of(new Structure.GenerationStub(stub.position(),com.mojang.datafixers.util.Either.right(pieces)));
+                if(homes>=target && layout.roadLength()<=12*layout.buildings())return best;
             }
             return best;
         }

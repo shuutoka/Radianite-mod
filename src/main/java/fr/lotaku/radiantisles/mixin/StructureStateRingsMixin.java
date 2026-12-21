@@ -25,6 +25,18 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(ChunkGeneratorStructureState.class)
 abstract class StructureStateRingsMixin implements RingSearch {
+    // Only the island generator builds its own state. Exclude our site sets from
+    // standard and flat factories before either can schedule a placement or locate.
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(method="<init>",at=@At("HEAD"),argsOnly=true)
+    private static List<net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.StructureSet>>
+            radiant$sets(List<net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.StructureSet>> sets,
+                net.minecraft.world.level.levelgen.RandomState random, BiomeSource source, long seed,
+                ChunkPos origin, long rings, List<net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.StructureSet>> incoming) {
+        if (IslandChunkGenerator.usesIslandBiomes(source)) return sets;
+        return sets.stream().filter(h -> !h.unwrapKey().map(k ->
+            k.identifier().getNamespace().equals("radiant_isles")).orElse(false)).toList();
+    }
+
     @Shadow @Final private BiomeSource biomeSource;
     @Shadow public abstract void ensureStructuresGenerated();
     @Unique private final Map<ConcentricRingsStructurePlacement, List<Probe>> radiant$probes = new IdentityHashMap<>();

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "radiant_isles",
   "version": "${version}",
-  "name": "Radianite Vanilla - Floating Island World Generation",
-  "description": "Explore a seed-generated Overworld of floating islands, archipelagos and caves using existing Minecraft content.",
+  "name": "Radianite Chocolate - Enhanced Floating Worlds",
+  "description": "Explore floating islands, discover hidden structures and craft Ember for cooking and brewing.",
   "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {
@@ -12,7 +12,8 @@
     ]
   },
   "mixins": [
-    "radiant_isles.mixins.json"
+    "radiant_isles.mixins.json",
+    "radiant_sites.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.20.1",

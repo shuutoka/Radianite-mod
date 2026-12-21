@@ -32,7 +32,7 @@ final class IslandStructureSupport {
         boolean vanillaVillage = id.startsWith("minecraft:village_");
         boolean village = vanillaVillage || java.util.Arrays.stream(path.split("/")).anyMatch(seg -> seg.startsWith("village_"));
         if (vanillaVillage) {
-            if (homes(start) < 2) return "fewer_than_two_homes";
+            if (homes(start) == 0) return "no_residential_piece";
         }
         if(path.equals("stronghold") || path.equals("trial_chambers") || path.startsWith("mineshaft")){
             var pos=start.getChunkPos();
@@ -58,7 +58,7 @@ final class IslandStructureSupport {
             if(village && piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece pool){
                 var deck=VillageDeck.plan(index,pool);
                 if(!deck.valid())return "village_span";
-                if(!deck.planks().isEmpty()){supported++;total++;continue;}
+                if(deck.supportsFloor()){supported++;total++;continue;}
             }
             int nx = Math.clamp(box.getXSpan(), 1, 7), nz = Math.clamp(box.getZSpan(), 1, 7);
             int localSupported = 0;

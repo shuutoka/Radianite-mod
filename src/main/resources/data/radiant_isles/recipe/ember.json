@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XXX",
+    "XCX",
+    "XXX"
+  ],
+  "key": {
+    "X": "minecraft:charcoal",
+    "C": "minecraft:coal"
+  },
+  "result": {
+    "id": "radiant_isles:ember",
+    "count": 1
+  }
+}

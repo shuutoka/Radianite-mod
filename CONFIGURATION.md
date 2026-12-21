@@ -1,12 +1,12 @@
 # Build configuration · schema 1
 
-Edit only radianite-config.json in the project root. Keep radianite-config.default.json as the reference. On JDK 25 run `.\gradlew.bat prepareRadianiteProfile` for validation or `.\gradlew.bat clean build` for the whole project. On Unix use ./gradlew. Output: build/libs/radianite-vanilla-0.5.9.jar. Install only that mod JAR with Fabric API, not the sources artifact or another edition. Keep a separate copy of each custom profile and its matching JAR.
+Edit only radianite-config.json in the project root. Keep radianite-config.default.json as the reference. On JDK 25 run `.\gradlew.bat prepareRadianiteProfile` for validation or `.\gradlew.bat clean build` for the whole project. On Unix use ./gradlew. Output: build/libs/radianite-chocolate-0.9.1.jar. Install only that mod JAR with Fabric API, not the sources artifact or another edition. Keep a separate copy of each custom profile and its matching JAR.
 
 Prepare checks JSON syntax, duplicates, types, key set, bounds and cross-field constraints. It generates BuildTuning and resources under build/generated/radianite. Changes to the compiler, templates, schema and both inputs feed Gradle's task graph. The JAR contains its own effective JSON. Startup prints the SHA-256 of sorted flattened key/value pairs and whether they match the reference. This describes configuration, not a signature of the binary. Restore the reference file over the editable file to return to defaults.
 
 ## Reading the reference
 
-The recommended setting for each key is its **default**. Other allowed values are experimental, including extremes in the ranges. Numeric endpoints are inclusive except that topExclusive is the first unbuildable Y. All fields are required. The following family notes apply to every row below. A change outside mobs changes the saved profile; use a new world. A mob change does not invalidate terrain. See COMPATIBILITY.md.
+The recommended setting for each key is its **default**. Other allowed values are experimental, including extremes in the ranges. Numeric endpoints are inclusive except that topExclusive is the first unbuildable Y. All fields are required. The following family notes apply to every row below. A change outside maps, gameplay, mobs and ember changes the saved profile; use a new world. A mob change does not invalidate terrain. See COMPATIBILITY.md.
 
 | Family | Dependencies and effect | Cost and tuning |
 |---|---|---|
@@ -38,7 +38,7 @@ The sampler's domain, physical safety checks, collision reach, dry spawn checks,
 | Key | Type | Default / recommended | Allowed | Meaning |
 |---|---|---:|---|---|
 | `schemaVersion` | int | 1 | 1–1 | Build schema version. |
-| `world.minY` | int | -160 | -512–-64 | Inclusive world floor, multiple of 16. Extra space stays empty. |
+| `world.minY` | int | -160 | -512–-64 | Inclusive world floor, multiple of 16. The Lower World uses the available depth. |
 | `world.topExclusive` | int | 320 | 320–512 | Exclusive ceiling, multiple of 16. Does not stretch islands. |
 | `layout.cellBlocks` | int | 44 | 36–72 | Placement cell width; smaller cells produce more candidates per area. |
 | `layout.archipelagoPercent` | int | 52 | 0–100 | Share of zones eligible for an archipelago anchor. |
@@ -84,6 +84,7 @@ The sampler's domain, physical safety checks, collision reach, dry spawn checks,
 | `structures.shipwrecksSpacing` | int | 18 | 1–100 | Random-spread spacing cap (chunks) for shipwrecks. |
 | `structures.ocean_monumentsSpacing` | int | 32 | 1–100 | Random-spread spacing cap (chunks) for ocean_monuments. |
 | `structures.strongholdsSpacing` | int | 48 | 1–100 | Random-spread spacing cap (chunks) for strongholds. |
+| `structures.portalGap` | int | 192 | 0–256 | Horizontal distance in blocks between same-island ruined portal candidate chunk centers. Zero disables the additional exclusion. |
 | `structures.ruined_portalsSpacing` | int | 23 | 1–100 | Random-spread spacing cap (chunks) for ruined_portals. |
 | `structures.desert_pyramidsSpacing` | int | 16 | 1–100 | Random-spread spacing cap (chunks) for desert_pyramids. |
 | `structures.jungle_templesSpacing` | int | 16 | 1–100 | Random-spread spacing cap (chunks) for jungle_temples. |
@@ -203,4 +204,78 @@ The sampler's domain, physical safety checks, collision reach, dry spawn checks,
 | `starterBiomes.desert` | bool | true | true / false | Include desert in the safe starter pool. |
 
 ## 0.5.9 additions
-All 17 new fields are required for new builds. Copy them from the supplied reference when upgrading custom JSON. minY ≤ maxY and both must be inside the configured dimension. Vanilla bypasses regulation. Adaptive uses the original density logic. Local_cap ignores density and applies all enabled local checks together. See COMMANDS.md for runtime names and MOB_SPAWNING_REPORT.md for the experimental defaults.
+All 17 new fields are required for new builds. Copy them from the supplied reference when upgrading custom JSON. minY ≤ maxY and both must be inside the configured dimension. Vanilla bypasses regulation. Adaptive uses the original density logic. Local_cap ignores density and applies all enabled local checks together. See COMMANDS.md for runtime names and COMMANDS.md for the experimental defaults.
+
+
+## Chocolate 0.9.1
+Use the supplied full profile. Each site has enabled (boolean, true), spacing (4–256 chunks) and weights (1–100 per named variant). Disabling removes its natural structure set, not the resource. One candidate selects one weighted template. Separation is floor(spacing/3); biome and support checks may reject a site. Spacing is not a guaranteed distance. Site settings affect the world profile.
+
+|sites key|Default spacing|Relative weights|
+|---|---:|---|
+|cache|32|cache 1, cache_cyan 1, cache_green 1, cache_red 1|
+|drypond|24|drypond 1, drypondv2 1, drypondv3 1, drypond_small 2|
+|pond|22|pond 1, pondv2 1|
+|igloopond|18|igloopond 1|
+|secret|46|secret 1|
+|cherry_rest|18|cherry_rest1 1, cherry_rest2 1|
+|lava_complex|30|lavacomplex 3, lavacomplex2 2, lavacomplex2dry 2|
+|treerock|8|treerock 1|
+|floating_plants|10|base 3, grass 3, crop 1, flower 2|
+|rocky_talus|16|ordinary 9, crystal 1|
+
+ember.burnTicks: 2–32767, default 18400. Uses the same fast cooking reduction expression as coal. ember.brewingUses: 1–127, default 20. Both positive integers. Rebuild to change these values. They change the compiled fingerprint but not the terrain key.
+
+### Vertical settings (block units unless noted)
+- snow.enabled controls vanilla powder snow. snow.top = -80, thickness = 4 (hard maximum), minimum = 1, clearance = 12. upperAmplitude / lowerAmplitude = 3 / 2 and upperScale / lowerScale = 96 / 17 control independent continuous noise fields. Thickness includes both faces. The lower face uses an independent thickness field plus deterministic local jitter, clamped to [minimum, thickness].
+- lower.enabled controls continuous terrain. roof = -101, variation = 7, scale = 50, separation = 5. caves controls natural air and sculk patches, ores controls the local vein pass and cities controls lower city placement. City chambers remain available with caves off. citySpacing = 24 chunks, with separation 8 chunks. This does not disable pre-existing island structures.
+- Both envelopes must remain valid even if toggled off. The highest snow block plus clearance must be below -64. The highest roof plus separation must be below the lowest possible snow. At least 52 blocks of vertical range are reserved below the lowest roof. Dimensions are not auto-expanded. Consult config-tools/schema.json for scalar limits.
+- Generate new worlds for changed geometry. The compiled world profile includes the added settings. Keep older custom builds with their saves.
+
+### Lower World ore and water settings (0.9.1)
+- lower.veins.* controls base attempts per chunk (integer 0–32; zero disables that family). Defaults: coal 3, iron 7, copper 5, gold 3, redstone 5, lapis 4, diamond 6, emerald 2. Existing lower.diamondMultiplier (2) and lower.emeraldMultiplier (3) still multiply their own base attempts (0–8). Attempts are not guaranteed veins or abundance ratios. Heights start four blocks above the bottom and scale to the local roof. Ore targets use the vanilla deepslate replacement tag. No changes to island ores. Add the new veins object to older build configurations before compiling. As before, custom generation profiles require matching saves.
+- aquatic.pondPercent = 100, lakePercent = 70, riverPercent = 70, coastPercent = 24, openOceanPercent = 4. One roll per family attempt, after spacing selection. Percentages are gates, not guarantees. Four or more dry samples in eight directions seven blocks away indicate a pond. Ocean coast requires one dry sample at 14 blocks. Rivers require a level source-water footprint.
+- aquatic.oceanEnabled = true, frozenEnabled = false, oceanCrops = false. Enabling frozen eligibility never permits placement on ice. Crop support is moss; ordinary updates may break crops. Other family weights are unchanged.
+
+### Placement in 0.9.1
+The portal exclusion compares nearby original candidates by stable seed rank, even before a start exists. Separate host islands are exempt. A losing candidate is discarded, never moved. Distance applies to anchors, not portal edges. Grid adaptation must be enabled. Only newly generated terrain uses these rules. Site-only locate queries still inspect at most two spread rings. A smaller cell size also reduces their search distance in blocks.
+
+### Lower World hazards (0.9.1)
+Set `lower.dripstoneEnabled` (boolean, default true) and `lower.dripstonePercent` (integer, 0–100, default 32) in radianite-config.json before building. Add both keys to older custom profiles. Zero disables clusters. Percentage is the chance of a cluster attempt per 16 × 16 cell, not ground coverage. Air, substrate, city and snow clearance checks can reduce coverage. This is separate from the island cave biome weight. Use a new world for a changed profile.
+
+## Village integration 0.9.1
+
+Build settings in radianite-config.json, under structures. Rebuild after edits; merge these keys into older profiles. Distances are blocks.
+- supportDepth = 10 (3–12): maximum vertical foundation fill. roadCut = 2 (1–3): cap on local road lowering, not head clearance.
+- naturalGap = 12, pondGap = 24 (including caches, dry ponds and Igloopond), rockGap = 32, lavaGap = 48, largeGap = 56 (non-volcanic spans of at least 24). Use the larger applicable gap. Horizontally close sites can coexist across separate vertical bands.
+- villageBuffer = 10; ordinary ponds use a 3-block piece buffer; lava uses lavaGap. areaPerSite = 1750 square blocks. Each 96 × 96 sector samples 36 host columns, counting sufficiently thick, dry or shallow terrain. Round capacity up, minimum one. Larger values reduce local density.
+
+## Glowshrooms
+
+Chocolate build settings in radianite-config.json: glowshrooms.sitePercent = 25 (one deterministic roll per chunk with up to ten probes), glowshrooms.villagePercent = 80 (one seeded bonus roll per recognized village, up to 80 geometry probes). Integers 0–100; set both to 0 to disable. Add both keys to older profiles before rebuilding. Unshaded placement is always forbidden. A successful roll is not a guaranteed placement. Clusters of one to three use the current chunk only. These decorations are not independently locatable structures.
+
+## Chocolate configuration
+
+Edit the gameplay object in radianite-config.json before building. Use the same build on client and server. These options do not change the terrain profile. Keep the reference file unchanged.
+
+| Setting | Default | Range / meaning |
+|---|---:|---|
+| anvilMaxCost | 20 | 1–39 levels; a ceiling, not a fixed fee |
+| protectIntactAnvil | true | Prevent wear on intact anvils during use only |
+| alchemyRecipes | true | Enable both extra crafting recipes |
+| undeadRegenerationDamage | true | Reverse Regeneration on eligible undead |
+| clericHealing | true | Enable healing and stock replenishment |
+| clericCapacity | 3 | 1–16 potions, initial and maximum |
+| clericRange | 8 | 1–12 blocks, line of sight required |
+| clericCooldown | 600 | 20–72000 ticks between throws |
+| clericDailyRestocks | 1 | 0–8 refills per day; 0 disables refills |
+
+The new mechanics are gated by the Radianite Overworld generator. Recipes and their displays remain registered; matching, unlocks and automated crafting are gated. No new gameplay is installed by Vanilla.
+
+
+## Exploration map settings
+
+Edit radianite-config.json before building. `maps.campRadius`: 0–1900 blocks inclusive, default 1900. Zero returns an empty map. The same horizontal limit applies to all destinations.
+
+## Potion settings (Chocolate only)
+
+`gameplay.drinkableStack`: 1–16, default 16. `gameplay.splashStack`: 1–8, default 8. Lingering potions stay unchanged. These are build settings, not live server commands. Existing stacks retain serialized limits; lowering a setting does not split existing inventory contents. Use a consistent profile. No global item defaults change.

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " N ",
+    "NFN",
+    " N "
+  ],
+  "key": {
+    "N": "minecraft:netherrack",
+    "F": "minecraft:fermented_spider_eye"
+  },
+  "category": "misc",
+  "result": {
+    "id": "minecraft:nether_wart",
+    "count": 1
+  }
+}

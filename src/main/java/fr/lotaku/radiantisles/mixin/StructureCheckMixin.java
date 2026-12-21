@@ -48,7 +48,7 @@ abstract class StructureCheckMixin {
     // Vanilla examines already loaded/saved starts before entering this method.
     @Inject(method = "canCreateStructure", at = @At("HEAD"), cancellable = true)
     private void radiant$skipVoid(ChunkPos pos, Structure structure, CallbackInfoReturnable<Boolean> callback) {
-        if (chunkGenerator instanceof IslandChunkGenerator islands && (!islands.couldHostVillageBiome(pos,structure) || !islands.couldHostStructure(pos))) {
+        if (chunkGenerator instanceof IslandChunkGenerator islands && (!islands.couldHostVillageBiome(pos,structure) || (!islands.couldHostStructure(pos) && !islands.lowerCity(structure)))) {
             callback.setReturnValue(false);
         }
     }

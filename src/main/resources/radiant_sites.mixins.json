@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "fr.lotaku.radiantisles.world.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "SiteJigsawMixin", "SiteValidationMixin", "AquaticPieceMixin", "PoolTemplateAccess"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

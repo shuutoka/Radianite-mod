@@ -16,6 +16,12 @@ public final class RadiantIslesMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_LOAD.register((level,chunk,fresh)->{
+            if(level.getChunkSource().getGenerator() instanceof IslandChunkGenerator islands)
+                islands.campAtlas.record(level.registryAccess(),chunk);
+        });
+        ChocolateContent.initialize();
+        fr.lotaku.radiantisles.world.Alchemy.register();
         fr.lotaku.radiantisles.world.MobSettings.register();
         LOGGER.info("Radianite {} initialized; official profile={} config={}", VERSION,fr.lotaku.radiantisles.world.BuildTuning.OFFICIAL,fr.lotaku.radiantisles.world.BuildTuning.FINGERPRINT);
         if (!Boolean.getBoolean("radiant_isles.debug")) return;

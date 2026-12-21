@@ -1,32 +1,23 @@
-# Radianite Vanilla - Floating Island World Generation
+# Radianite Chocolate - Enhanced Floating Worlds
 
-**0.5.9 release candidate** · The last owner-validated stable release is Radiant Isles Vanilla 0.5.7.
+**0.9.1 · Exploration Maps and Brewing · Development release**
 
-Start on a seed-selected island and explore the Overworld vertically. Seven sizes of floating islands form archipelagos, with clear skies between groups. Different layers can carry forests, caves, oceans and villages. The Nether and End keep their normal generators.
+Start with a seed-selected island and discover ten families of sites across the floating Overworld. Look for beds under cherry trees, brushable gravel in dry basins, and volcanic formations both above and below ground.
 
-Radianite is an independent, unofficial Minecraft mod project inspired by the atmosphere and imaginative worlds of the Radiant manga. It is not affiliated with or endorsed by the creators, publishers or rights holders of Radiant.
+## Installation
+Use Minecraft Java 26.3, Java 25, Fabric Loader 0.20.1 and Fabric API 0.168.0+26.3. Install radianite-chocolate-0.9.1.jar on both client and server. Install only one edition: the mod ID remains radiant_isles. Remove the Structures test datapack. Back up saves; use a fresh **Radianite — Floating Islands** world for testing. Dedicated preset: `level-type=radiant_isles\:floating_islands`. New sites require new chunks.
 
-## Editions
+## Beneath the Isles
+Newly generated chunks include a variable powder snow sheet above a continuous Deep Dark underground. Both are in the Overworld. Use leather boots for walking on powder snow. Scattered upward dripstone now makes some landing sites hazardous. Freezing and fall damage still apply; prepare a controlled descent. Existing chunks are not backfilled. Do not mix world profiles or assume seamless borders in upgraded saves.
 
-- **Radianite Vanilla - Floating Island World Generation** uses existing Minecraft content. This archive builds Vanilla only.
-- **Radianite Chocolate - Enhanced Floating Worlds** adds original structures and exploration mechanics using existing Minecraft content. No new Chocolate build here.
-- **Radianite Cinnamon - Nemesis World** is planned for original blocks, items, creatures and biomes.
+## Ember
+In a Radianite Overworld, surround one coal with eight charcoal in a crafting table. One Ember (Braise in French) fuels 92 standard smelts or 20 brewing operations by default. Insert it in the brewing fuel slot; potion ingredients remain unchanged. Find it in Ingredients or use `/give @s radiant_isles:ember`. No Ember loot or ore.
 
-## Start playing
+## Build
+Use JDK 25 and `.\gradlew.bat clean build` on Windows or `./gradlew clean build` on Unix. First build requires network access. The installable JAR is under build/libs. Edit radianite-config.json before building. The reference profile must stay unchanged. No runtime configuration file is required.
 
-1. Use Minecraft Java 26.3, Java 25, Fabric Loader 0.20.1 and Fabric API 0.168.0+26.3.
-2. Remove the older edition from the mods folder and install Fabric API and one Radianite JAR. Use matching profiles on the server and clients. The internal ID remains `radiant_isles`.
-3. Create a world and choose **Radianite — Floating Islands**. On a new dedicated server set `level-type=radiant_isles\:floating_islands` in server.properties. Selecting a preset does not convert an existing world.
-4. Operators can run `/radianite mobspawning status` or `/rd-mobspawning status`. Read [Commands](COMMANDS.md) for mode selection and reset. New profiles use experimental local limits; see [balance results](MOB_SPAWNING_REPORT.md).
+[Configuration](CONFIGURATION.md) · [Commands](COMMANDS.md) · [Loot](LOOT.md) · [Development report](DEVELOPMENT_REPORT.md) · [Changes](CHANGELOG.md)
 
-## Building and upgrading
+Vanilla 0.5.9 remains the stable world generation edition. Chocolate extends it with sites and selected gameplay items. Cinnamon may reuse this content in a future release. Do not remove a content edition from an active save.
 
-Use JDK 25. On Windows run `.\gradlew.bat clean build`; on Linux/macOS run `./gradlew clean build`. Dependencies download on the first run. Install the non-sources JAR under build/libs. Edit the root configuration before compiling a custom build. See [settings and safe ranges](CONFIGURATION.md). No external config file is needed at runtime.
-
-Back up the full save and retain the previous JAR. Copies of 0.5.7 and 0.5.8 worlds were opened and saved with the official profile. Changed world profiles require separate worlds. [Compatibility](COMPATIBILITY.md) explains the limits, including optional Biomes O' Plenty support. [Known issues](KNOWN_ISSUES.md) include rare floating fragments on ocean rims. [Roadmap](ROADMAP.md) covers the next checks.
-
-[Changes](CHANGELOG.md) · [Mob spawning](MOB_SPAWNING_REPORT.md) · [Performance](PERFORMANCE_REPORT.md) · [Validation](VALIDATION_REPORT.md)
-
-## License
-
-The inherited mod metadata declares All Rights Reserved. No new license is granted. Minecraft and third-party projects belong to their respective owners.
+Unofficial project. All rights reserved. Radianite — A new world, beyond the horizon.

@@ -7,7 +7,7 @@
   "world.minY": {
     "min": -512,
     "max": -64,
-    "description": "Inclusive world floor, multiple of 16. Extra space stays empty."
+    "description": "Inclusive world floor, multiple of 16. The Lower World uses the available depth."
   },
   "world.topExclusive": {
     "min": 320,
@@ -818,5 +818,537 @@
     "min": 20,
     "max": 12000,
     "description": "Window duration in game ticks; 20 ticks per second at full speed."
+  },
+  "ember.burnTicks": {
+    "min": 2,
+    "max": 32767,
+    "description": "Standard furnace ticks; fast cooking uses vanilla reduction."
+  },
+  "ember.brewingUses": {
+    "min": 1,
+    "max": 127,
+    "description": "Brews per Ember."
+  },
+  "sites.cache.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Enable natural starts."
+  },
+  "sites.cache.spacing": {
+    "min": 4,
+    "max": 256,
+    "description": "Random spread spacing in chunks."
+  },
+  "sites.cache.weights.cache": {
+    "min": 1,
+    "max": 100,
+    "description": "Relative template weight within this family."
+  },
+  "sites.cache.weights.cache_cyan": {
+    "min": 1,
+    "max": 100,
+    "description": "Relative template weight within this family."
+  },
+  "sites.cache.weights.cache_green": {
+    "min": 1,
+    "max": 100,
+    "description": "Relative template weight within this family."
+  },
+  "sites.cache.weights.cache_red": {
+    "min": 1,
+    "max": 100,
+    "description": "Relative template weight within this family."
+  },
+  "sites.drypond.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Enable natural starts."
+  },
+  "sites.drypond.spacing": {
+    "min": 4,
+    "max": 256,
+    "description": "Random spread spacing in chunks."
+  },
+  "sites.drypond.weights.drypond": {
+    "min": 1,
+    "max": 100,
+    "description": "Relative template weight within this family."
+  },
+  "sites.drypond.weights.drypondv2": {
+    "min": 1,
+    "max": 100,
+    "description": "Relative template weight within this family."
+  },
+  "sites.drypond.weights.drypondv3": {
+    "min": 1,
+    "max": 100,
+    "description": "Relative template weight within this family."
+  },
+  "sites.drypond.weights.drypond_small": {
+    "min": 1,
+    "max": 100,
+    "description": "Relative template weight within this family."
+  },
+  "sites.pond.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Enable natural starts."
+  },
+  "sites.pond.spacing": {
+    "min": 4,
+    "max": 256,
+    "description": "Random spread spacing in chunks."
+  },
+  "sites.pond.weights.pond": {
+    "min": 1,
+    "max": 100,
+    "description": "Relative template weight within this family."
+  },
+  "sites.pond.weights.pondv2": {
+    "min": 1,
+    "max": 100,
+    "description": "Relative template weight within this family."
+  },
+  "sites.igloopond.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Enable natural starts."
+  },
+  "sites.igloopond.spacing": {
+    "min": 4,
+    "max": 256,
+    "description": "Random spread spacing in chunks."
+  },
+  "sites.igloopond.weights.igloopond": {
+    "min": 1,
+    "max": 100,
+    "description": "Relative template weight within this family."
+  },
+  "sites.secret.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Enable natural starts."
+  },
+  "sites.secret.spacing": {
+    "min": 4,
+    "max": 256,
+    "description": "Random spread spacing in chunks."
+  },
+  "sites.secret.weights.secret": {
+    "min": 1,
+    "max": 100,
+    "description": "Relative template weight within this family."
+  },
+  "sites.cherry_rest.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Enable natural starts."
+  },
+  "sites.cherry_rest.spacing": {
+    "min": 4,
+    "max": 256,
+    "description": "Random spread spacing in chunks."
+  },
+  "sites.cherry_rest.weights.cherry_rest1": {
+    "min": 1,
+    "max": 100,
+    "description": "Relative template weight within this family."
+  },
+  "sites.cherry_rest.weights.cherry_rest2": {
+    "min": 1,
+    "max": 100,
+    "description": "Relative template weight within this family."
+  },
+  "sites.lava_complex.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "sites.lava_complex.enabled"
+  },
+  "sites.lava_complex.spacing": {
+    "min": 4,
+    "max": 256,
+    "description": "sites.lava_complex.spacing"
+  },
+  "snow.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "snow.enabled"
+  },
+  "snow.top": {
+    "min": -512,
+    "max": -65,
+    "description": "snow.top"
+  },
+  "snow.clearance": {
+    "min": 1,
+    "max": 64,
+    "description": "snow.clearance"
+  },
+  "snow.thickness": {
+    "min": 1,
+    "max": 4,
+    "description": "Maximum total thickness, including both boundaries"
+  },
+  "snow.minimum": {
+    "min": 1,
+    "max": 4,
+    "description": "snow.minimum"
+  },
+  "snow.upperAmplitude": {
+    "min": 0,
+    "max": 20,
+    "description": "snow.upperAmplitude"
+  },
+  "snow.lowerAmplitude": {
+    "min": 0,
+    "max": 20,
+    "description": "snow.lowerAmplitude"
+  },
+  "snow.upperScale": {
+    "min": 12,
+    "max": 1024,
+    "description": "snow.upperScale"
+  },
+  "snow.lowerScale": {
+    "min": 12,
+    "max": 1024,
+    "description": "snow.lowerScale"
+  },
+  "lower.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "lower.enabled"
+  },
+  "lower.roof": {
+    "min": -512,
+    "max": -65,
+    "description": "lower.roof"
+  },
+  "lower.separation": {
+    "min": 1,
+    "max": 64,
+    "description": "lower.separation"
+  },
+  "lower.variation": {
+    "min": 0,
+    "max": 20,
+    "description": "lower.variation"
+  },
+  "lower.scale": {
+    "min": 12,
+    "max": 1024,
+    "description": "lower.scale"
+  },
+  "lower.caves": {
+    "min": 0,
+    "max": 1,
+    "description": "lower.caves"
+  },
+  "lower.ores": {
+    "min": 0,
+    "max": 1,
+    "description": "lower.ores"
+  },
+  "lower.cities": {
+    "min": 0,
+    "max": 1,
+    "description": "lower.cities"
+  },
+  "lower.citySpacing": {
+    "min": 16,
+    "max": 256,
+    "description": "lower.citySpacing"
+  },
+  "sites.lava_complex.weights.lavacomplex": {
+    "min": 1,
+    "max": 100,
+    "description": "sites.lava_complex.weights.lavacomplex"
+  },
+  "sites.lava_complex.weights.lavacomplex2": {
+    "min": 1,
+    "max": 100,
+    "description": "sites.lava_complex.weights.lavacomplex2"
+  },
+  "sites.lava_complex.weights.lavacomplex2dry": {
+    "min": 1,
+    "max": 100,
+    "description": "sites.lava_complex.weights.lavacomplex2dry"
+  },
+  "sites.treerock.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "sites.treerock.enabled"
+  },
+  "sites.treerock.spacing": {
+    "min": 4,
+    "max": 256,
+    "description": "sites.treerock.spacing"
+  },
+  "sites.treerock.weights.treerock": {
+    "min": 1,
+    "max": 100,
+    "description": "sites.treerock.weights.treerock"
+  },
+  "sites.floating_plants.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "sites.floating_plants.enabled"
+  },
+  "sites.floating_plants.spacing": {
+    "min": 4,
+    "max": 256,
+    "description": "sites.floating_plants.spacing"
+  },
+  "sites.floating_plants.weights.floating_plants": {
+    "min": 1,
+    "max": 100,
+    "description": "sites.floating_plants.weights.floating_plants"
+  },
+  "sites.floating_plants.weights.floating_plants_grass": {
+    "min": 1,
+    "max": 100,
+    "description": "sites.floating_plants.weights.floating_plants_grass"
+  },
+  "sites.floating_plants.weights.floating_plants_crop": {
+    "min": 1,
+    "max": 100,
+    "description": "sites.floating_plants.weights.floating_plants_crop"
+  },
+  "sites.floating_plants.weights.floating_plants_flower": {
+    "min": 1,
+    "max": 100,
+    "description": "sites.floating_plants.weights.floating_plants_flower"
+  },
+  "sites.rocky_talus.enabled": {
+    "min": 0,
+    "max": 1,
+    "description": "sites.rocky_talus.enabled"
+  },
+  "sites.rocky_talus.spacing": {
+    "min": 4,
+    "max": 256,
+    "description": "sites.rocky_talus.spacing"
+  },
+  "sites.rocky_talus.weights.rocky_talus": {
+    "min": 1,
+    "max": 100,
+    "description": "sites.rocky_talus.weights.rocky_talus"
+  },
+  "sites.rocky_talus.weights.rocky_talus_crystal": {
+    "min": 1,
+    "max": 100,
+    "description": "sites.rocky_talus.weights.rocky_talus_crystal"
+  },
+  "lower.diamondMultiplier": {
+    "description": "lower.diamondMultiplier",
+    "min": 0,
+    "max": 8
+  },
+  "lower.emeraldMultiplier": {
+    "description": "lower.emeraldMultiplier",
+    "min": 0,
+    "max": 8
+  },
+  "aquatic.pondPercent": {
+    "description": "aquatic.pondPercent",
+    "min": 0,
+    "max": 100
+  },
+  "aquatic.lakePercent": {
+    "description": "aquatic.lakePercent",
+    "min": 0,
+    "max": 100
+  },
+  "aquatic.riverPercent": {
+    "description": "aquatic.riverPercent",
+    "min": 0,
+    "max": 100
+  },
+  "aquatic.coastPercent": {
+    "description": "aquatic.coastPercent",
+    "min": 0,
+    "max": 100
+  },
+  "aquatic.openOceanPercent": {
+    "description": "aquatic.openOceanPercent",
+    "min": 0,
+    "max": 100
+  },
+  "aquatic.oceanEnabled": {
+    "description": "aquatic.oceanEnabled",
+    "min": 0,
+    "max": 0
+  },
+  "aquatic.frozenEnabled": {
+    "description": "aquatic.frozenEnabled",
+    "min": 0,
+    "max": 0
+  },
+  "aquatic.oceanCrops": {
+    "description": "aquatic.oceanCrops",
+    "min": 0,
+    "max": 0
+  },
+  "structures.portalGap": {
+    "min": 0,
+    "max": 256,
+    "description": "Minimum horizontal spacing of ruined portal candidate anchors on the same island, in blocks."
+  },
+  "lower.dripstoneEnabled": {
+    "min": 0,
+    "max": 1,
+    "description": "Generate upward dripstone clusters in the Lower World"
+  },
+  "lower.dripstonePercent": {
+    "min": 0,
+    "max": 100,
+    "description": "Percent chance per 16 by 16 cluster cell"
+  },
+  "structures.supportDepth": {
+    "min": 3,
+    "max": 12,
+    "description": "Village and site placement: supportDepth"
+  },
+  "structures.roadCut": {
+    "min": 1,
+    "max": 3,
+    "description": "Village and site placement: roadCut"
+  },
+  "structures.naturalGap": {
+    "min": 8,
+    "max": 32,
+    "description": "Village and site placement: naturalGap"
+  },
+  "structures.pondGap": {
+    "min": 8,
+    "max": 48,
+    "description": "Village and site placement: pondGap"
+  },
+  "structures.rockGap": {
+    "min": 8,
+    "max": 48,
+    "description": "Village and site placement: rockGap"
+  },
+  "structures.lavaGap": {
+    "min": 24,
+    "max": 64,
+    "description": "Village and site placement: lavaGap"
+  },
+  "structures.largeGap": {
+    "min": 16,
+    "max": 64,
+    "description": "Village and site placement: largeGap"
+  },
+  "structures.villageBuffer": {
+    "min": 4,
+    "max": 24,
+    "description": "Village and site placement: villageBuffer"
+  },
+  "structures.areaPerSite": {
+    "min": 512,
+    "max": 8192,
+    "description": "Village and site placement: areaPerSite"
+  },
+  "glowshrooms.sitePercent": {
+    "min": 0,
+    "max": 100,
+    "description": "Shaded cluster probability: sitePercent"
+  },
+  "glowshrooms.villagePercent": {
+    "min": 0,
+    "max": 100,
+    "description": "Shaded cluster probability: villagePercent"
+  },
+  "lower.veins.coal": {
+    "min": 0,
+    "max": 32,
+    "description": "Lower World coal vein attempts per chunk before multipliers."
+  },
+  "lower.veins.iron": {
+    "min": 0,
+    "max": 32,
+    "description": "Lower World iron vein attempts per chunk before multipliers."
+  },
+  "lower.veins.copper": {
+    "min": 0,
+    "max": 32,
+    "description": "Lower World copper vein attempts per chunk before multipliers."
+  },
+  "lower.veins.gold": {
+    "min": 0,
+    "max": 32,
+    "description": "Lower World gold vein attempts per chunk before multipliers."
+  },
+  "lower.veins.redstone": {
+    "min": 0,
+    "max": 32,
+    "description": "Lower World redstone vein attempts per chunk before multipliers."
+  },
+  "lower.veins.lapis": {
+    "min": 0,
+    "max": 32,
+    "description": "Lower World lapis vein attempts per chunk before multipliers."
+  },
+  "lower.veins.diamond": {
+    "min": 0,
+    "max": 32,
+    "description": "Lower World diamond vein attempts per chunk before multipliers."
+  },
+  "lower.veins.emerald": {
+    "min": 0,
+    "max": 32,
+    "description": "Lower World emerald vein attempts per chunk before multipliers."
+  },
+  "gameplay.anvilMaxCost": {
+    "description": "Chocolate: anvilMaxCost",
+    "min": 1,
+    "max": 39
+  },
+  "gameplay.protectIntactAnvil": {
+    "description": "Chocolate: protectIntactAnvil"
+  },
+  "gameplay.alchemyRecipes": {
+    "description": "Chocolate: alchemyRecipes"
+  },
+  "gameplay.undeadRegenerationDamage": {
+    "description": "Chocolate: undeadRegenerationDamage"
+  },
+  "gameplay.clericHealing": {
+    "description": "Chocolate: clericHealing"
+  },
+  "gameplay.clericCapacity": {
+    "description": "Chocolate: clericCapacity",
+    "min": 1,
+    "max": 16
+  },
+  "gameplay.clericRange": {
+    "description": "Chocolate: clericRange",
+    "min": 1,
+    "max": 12
+  },
+  "gameplay.clericCooldown": {
+    "description": "Chocolate: clericCooldown",
+    "min": 20,
+    "max": 72000
+  },
+  "gameplay.clericDailyRestocks": {
+    "description": "Chocolate: clericDailyRestocks",
+    "min": 0,
+    "max": 8
+  },
+  "maps.campRadius": {
+    "min": 0,
+    "max": 1900,
+    "description": "Maximum horizontal destination distance in blocks. Zero gives an empty map."
+  },
+  "gameplay.drinkableStack": {
+    "min": 1,
+    "max": 16,
+    "description": "Maximum ordinary drinkable potion stack."
+  },
+  "gameplay.splashStack": {
+    "min": 1,
+    "max": 8,
+    "description": "Maximum ordinary splash potion stack."
   }
 }

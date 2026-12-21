@@ -1,5 +1,3 @@
 {
-  "generator.radiant_isles.floating_islands": "Îles volantes Radiant Isles",
-  "generator.radiant_isles.floating_islands_vanilla_terrain": "Radiant Isles — Relief vanilla (prototype)",
-  "generator.radiant_isles.floating_islands_volume": "Radiant Isles — Terrain volumétrique"
+  "item.radiant_isles.ember": "Braise"
 }

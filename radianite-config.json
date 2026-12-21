@@ -65,7 +65,17 @@
     "pillager_outpostsSpacing": 18,
     "mineshaftsSpacing": 1,
     "trial_chambersSpacing": 18,
-    "trail_ruinsSpacing": 17
+    "trail_ruinsSpacing": 17,
+    "portalGap": 192,
+    "supportDepth": 10,
+    "roadCut": 2,
+    "naturalGap": 12,
+    "pondGap": 24,
+    "rockGap": 32,
+    "lavaGap": 48,
+    "largeGap": 56,
+    "villageBuffer": 10,
+    "areaPerSite": 1750
   },
   "mobs": {
     "enabled": true,
@@ -194,5 +204,161 @@
     "meadow": true,
     "savanna": true,
     "desert": true
+  },
+  "sites": {
+    "cache": {
+      "enabled": true,
+      "spacing": 32,
+      "weights": {
+        "cache": 1,
+        "cache_cyan": 1,
+        "cache_green": 1,
+        "cache_red": 1
+      }
+    },
+    "drypond": {
+      "enabled": true,
+      "spacing": 24,
+      "weights": {
+        "drypond": 1,
+        "drypondv2": 1,
+        "drypondv3": 1,
+        "drypond_small": 2
+      }
+    },
+    "pond": {
+      "enabled": true,
+      "spacing": 22,
+      "weights": {
+        "pond": 1,
+        "pondv2": 1
+      }
+    },
+    "igloopond": {
+      "enabled": true,
+      "spacing": 18,
+      "weights": {
+        "igloopond": 1
+      }
+    },
+    "secret": {
+      "enabled": true,
+      "spacing": 46,
+      "weights": {
+        "secret": 1
+      }
+    },
+    "cherry_rest": {
+      "enabled": true,
+      "spacing": 18,
+      "weights": {
+        "cherry_rest1": 1,
+        "cherry_rest2": 1
+      }
+    },
+    "lava_complex": {
+      "enabled": true,
+      "spacing": 30,
+      "weights": {
+        "lavacomplex": 3,
+        "lavacomplex2": 2,
+        "lavacomplex2dry": 2
+      }
+    },
+    "treerock": {
+      "enabled": true,
+      "spacing": 8,
+      "weights": {
+        "treerock": 1
+      }
+    },
+    "floating_plants": {
+      "enabled": true,
+      "spacing": 10,
+      "weights": {
+        "floating_plants": 3,
+        "floating_plants_grass": 3,
+        "floating_plants_crop": 1,
+        "floating_plants_flower": 2
+      }
+    },
+    "rocky_talus": {
+      "enabled": true,
+      "spacing": 16,
+      "weights": {
+        "rocky_talus": 9,
+        "rocky_talus_crystal": 1
+      }
+    }
+  },
+  "ember": {
+    "burnTicks": 18400,
+    "brewingUses": 20
+  },
+  "snow": {
+    "enabled": true,
+    "top": -80,
+    "clearance": 12,
+    "thickness": 4,
+    "minimum": 1,
+    "upperAmplitude": 3,
+    "lowerAmplitude": 2,
+    "upperScale": 96,
+    "lowerScale": 17
+  },
+  "lower": {
+    "enabled": true,
+    "roof": -101,
+    "separation": 5,
+    "variation": 7,
+    "scale": 50,
+    "caves": true,
+    "ores": true,
+    "cities": true,
+    "citySpacing": 24,
+    "diamondMultiplier": 2,
+    "emeraldMultiplier": 3,
+    "dripstoneEnabled": true,
+    "dripstonePercent": 32,
+    "veins": {
+      "coal": 3,
+      "iron": 7,
+      "copper": 5,
+      "gold": 3,
+      "redstone": 5,
+      "lapis": 4,
+      "diamond": 6,
+      "emerald": 2
+    }
+  },
+  "aquatic": {
+    "pondPercent": 100,
+    "lakePercent": 70,
+    "riverPercent": 70,
+    "coastPercent": 24,
+    "openOceanPercent": 4,
+    "oceanEnabled": true,
+    "frozenEnabled": false,
+    "oceanCrops": false
+  },
+  "glowshrooms": {
+    "sitePercent": 25,
+    "villagePercent": 80
+  },
+  "gameplay": {
+    "anvilMaxCost": 20,
+    "protectIntactAnvil": true,
+    "alchemyRecipes": true,
+    "undeadRegenerationDamage": true,
+    "clericHealing": true,
+    "clericCapacity": 3,
+    "clericRange": 8,
+    "clericCooldown": 600,
+    "clericDailyRestocks": 1,
+    "drinkableStack": 16,
+    "splashStack": 8
+  },
+  "maps": {
+    "campRadius": 1900
   }
 }
