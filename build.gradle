@@ -1,77 +1,202 @@
-plugins {
-    id 'net.fabricmc.fabric-loom' version "${loom_version}"
-    id 'maven-publish'
-}
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
 
-version = project.mod_version
-group = project.maven_group
-
-base {
-    archivesName = project.archives_base_name
-}
-
-dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    compileOnly "io.github.llamalad7:mixinextras-common:0.5.5"
-}
-
-repositories {
-    maven { url = 'https://maven.fabricmc.net/' }
-    mavenCentral()
-}
-
-processResources {
-    inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') {
-        expand 'version': project.version
+buildscript {
+    if(!project.hasProperty('resolvedLibraries')){
+        repositories {
+            maven { url = 'https://maven.fabricmc.net/' }
+            mavenCentral()
+            gradlePluginPortal()
+        }
+        dependencies { classpath "net.fabricmc:fabric-loom:${loom_version}" }
     }
 }
+plugins { id 'base' }
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
-    withSourcesJar()
+def editions = ['vanilla','chocolate']
+def localLibs = providers.gradleProperty('resolvedLibraries').orNull
+def props = new JsonSlurper().parse(file('compatibility/targets.json')).targets.find { it.status == 'official' }
+if (props.minecraft != minecraft_version || props.java != 25 || props.loader != loader_version ||
+    props.fabricApi != fabric_api_version || props.loom != loom_version || props.editions != editions ||
+    (findProperty('target') ?: minecraft_version) != props.minecraft)
+    throw new GradleException('Unsupported target or inconsistent compatibility metadata. Use the approved 26.3 toolchain.')
+
+// Stable identifier for source kits without Git history. Profiles have a separate digest.
+def sourceFiles = fileTree('.') {
+    include 'core/src/**','core/variants/**','editions/*/src/**','editions/*/cooking.json','config/schema/*.json','config/presets/*.json','config/templates/**','build-tools/compiler/*.java','build-tools/maintenance/*.py','build-tools/Launcher.java',
+        'gradle/wrapper/gradle-wrapper.*','compatibility/targets.json','gradlew','gradlew.bat','build.gradle','settings.gradle','gradle.properties','README.md','CHANGELOG.md','LICENSE',
+        '.github/workflows/*.yml','.gitignore','.gitattributes','BUILD-*','START-HERE.html','docs/*.md'
+    exclude '**/DEVELOPMENT_REPORT*','**/*AUDIT*','**/*BENCHMARK*','**/*.zip','**/*.jar.tmp','**/__pycache__/**','**/*.log','**/*.class','**/.DS_Store','**/*.bak','**/*.tmp','**/build/**','**/.gradle/**'
 }
-
-tasks.withType(JavaCompile).configureEach {
-    options.release = 25
-    options.encoding = 'UTF-8'
-}
-
-// No test framework required. Exercises the compiled production index on Minecraft's classpath.
-tasks.register('worldgenChecks', JavaExec) {
-    group = 'verification'
-    description = 'Checks island geometry, distribution, hydrology and reproducibility'
-    dependsOn testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'fr.lotaku.radiantisles.world.WorldgenChecks'
-    enableAssertions = true
-    maxHeapSize = '1G'
-}
-
-tasks.named('check') {
-    dependsOn tasks.named('worldgenChecks')
-}
-
-sourceSets {
-    configCompiler { java.srcDirs = ['config-tools']; resources.srcDirs = [] }
-    main {
-        java.srcDir(layout.buildDirectory.dir('generated/radianite/java'))
-        resources.srcDir(layout.buildDirectory.dir('generated/radianite/resources'))
+def digest = MessageDigest.getInstance('SHA-256')
+sourceFiles.files.sort { relativePath(it) }.each { f ->
+    def path = relativePath(f).replace('\\','/')
+    if(!path.startsWith('config/presets/') && !path.endsWith('.md')){
+        digest.update((path+'\u0000').getBytes('UTF-8'))
+        digest.update(f.bytes)
     }
 }
-dependencies { configCompilerImplementation 'com.google.code.gson:gson:2.14.0' }
-def prepareProfile = tasks.register('prepareRadianiteProfile', JavaExec) {
-    dependsOn tasks.named('configCompilerClasses')
-    classpath = sourceSets.configCompiler.runtimeClasspath
-    mainClass = 'Prepare'
-    inputs.files('radianite-config.json','radianite-config.default.json','config-tools/schema.json','config-tools/cooking.json')
-    inputs.dir('config-tools/templates')
-    def target = layout.buildDirectory.dir('generated/radianite')
-    outputs.dir(target)
-    args projectDir.absolutePath, target.get().asFile.absolutePath
+def revision = digest.digest().encodeHex().toString()
+def profileTasks=[]
+subprojects { sub ->
+    apply plugin: 'java'
+    version = rootProject.property(sub.name+'_version')
+    group = maven_group
+    def edition = sub.name
+    def mode = localLibs ? 'resolved' : 'loom'
+    if(!localLibs) apply plugin: 'net.fabricmc.fabric-loom'
+    base { archivesName = 'radianite-'+edition }
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        mavenCentral()
+    }
+    java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+    def gen=layout.buildDirectory.dir('generated/radianite')
+    def profile=rootProject.file(findProperty(edition+'Profile') ?: "config/presets/${edition}.json")
+    sourceSets {
+        configCompiler { java.srcDirs=[rootProject.file('build-tools/compiler')]; resources.srcDirs=[] }
+        main {
+            java.srcDir rootProject.file('core/src/main/java')
+            java.srcDir gen.map { it.dir('java') }
+            resources.srcDir rootProject.file('core/src/main/resources')
+            resources.srcDir gen.map { it.dir('resources') }
+        }
+        test { java.srcDir rootProject.file('core/src/test/java') }
+    }
+    dependencies {
+        if(localLibs) {
+            def libs=rootProject.file(localLibs)
+            ['server/server-26.3.jar','server/gson-2.14.0.jar',"lib/fabric-loader-${loader_version}.jar",'api'].each {
+                if(!new File(libs,it).exists()) throw new GradleException("Missing resolved dependency: "+it)
+            }
+            implementation fileTree(libs) { include 'server/*.jar','lib/*.jar','api/*.jar' }
+            configCompilerImplementation files(new File(libs,'server/gson-2.14.0.jar'))
+        } else {
+            minecraft "com.mojang:minecraft:${minecraft_version}"
+            implementation "net.fabricmc:fabric-loader:${loader_version}"
+            implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+            compileOnly 'io.github.llamalad7:mixinextras-common:0.5.5'
+            configCompilerImplementation 'com.google.code.gson:gson:2.14.0'
+        }
+    }
+    tasks.withType(JavaCompile).configureEach {
+        options.release=25
+        options.encoding='UTF-8'
+        options.compilerArgs.add('-proc:none')
+    }
+    def prepare=tasks.register('prepareRadianiteProfile',JavaExec) {
+        dependsOn configCompilerClasses
+        classpath=sourceSets.configCompiler.runtimeClasspath
+        mainClass='Prepare'
+        inputs.file profile
+        inputs.property 'sourceRevision',revision
+        outputs.dir gen
+        args rootDir.absolutePath, gen.get().asFile.absolutePath, edition, sub.version.toString(), revision, profile.absolutePath
+        doFirst { sub.delete(gen) }
+        doLast {
+            def variants=rootProject.file('core/variants')
+            rootProject.fileTree(variants).matching { include '**/*.java.in' }.each { f ->
+                def rel=variants.toPath().relativize(f.toPath()).toString()
+                def dest=gen.get().file('java/'+rel.substring(0,rel.length()-3)).asFile
+                dest.parentFile.mkdirs()
+                String branch=null
+                dest.withWriter('UTF-8') { w ->
+                    f.eachLine('UTF-8') { line ->
+                        if(line.startsWith('// @only ')){
+                            if(branch!=null || !editions.contains(line.substring(9)))throw new GradleException("Invalid branch: "+f)
+                            branch=line.substring(9)
+                        } else if(line=='// @end'){
+                            if(branch==null)throw new GradleException("Unexpected end: "+f)
+                            branch=null
+                        } else if(branch==null || branch==edition) w.write(line+'\n')
+                    }
+                }
+                if(branch!=null)throw new GradleException("Unclosed branch: "+f)
+            }
+        }
+    }
+    profileTasks.add(prepare)
+    tasks.named('compileJava'){ dependsOn prepare }
+    tasks.named('processResources'){
+        dependsOn prepare
+        inputs.property 'version',sub.version
+        filesMatching('fabric.mod.json'){ expand(version:sub.version) }
+    }
+    def archive=tasks.named('jar',Jar){
+        dependsOn prepare
+        destinationDirectory=rootProject.layout.buildDirectory.dir('libs')
+        archiveFileName=prepare.map {
+            def meta=new JsonSlurper().parse(gen.get().file('resources/radianite-build.json').asFile)
+            def suffix=meta.type=='official'?'':"-mc${minecraft_version}-custom-"+meta.fingerprint.take(12)
+            "radianite-${edition}-${sub.version}${suffix}.jar"
+        }
+    }
+    def verify=tasks.register('verifyMod'){
+        dependsOn archive
+        doLast {
+            def artifact=archive.get().archiveFile.get().asFile
+            new java.util.zip.ZipFile(artifact).withCloseable { z ->
+                def read={ path -> new JsonSlurper().parse(z.getInputStream(z.getEntry(path))) }
+                def meta=read('fabric.mod.json'), info=read('radianite-build.json')
+                assert meta.id=='radiant_isles' && meta.version==sub.version && info.version==meta.version
+                assert info.edition==edition && info.sourceRevision==revision && info.minecraft==minecraft_version
+                assert read('radianite-config.json').schemaVersion==1
+                assert z.getEntry('fr/lotaku/radiantisles/world/IslandChunkGenerator.class')
+                assert z.getEntry('data/radiant_isles/worldgen/world_preset/floating_islands.json')
+                assert !z.entries().any{ it.name.endsWith('WorldgenChecks.class') || it.name.endsWith('.java') || it.name.endsWith('.md') }
+                ['data/radiant_isles/structure/igloopond.nbt','fr/lotaku/radiantisles/world/VillageSkills.class','fr/lotaku/radiantisles/world/LowerWorld.class'].each {
+                    assert (z.getEntry(it)!=null)==(edition=='chocolate')
+                }
+                meta.mixins.each { path ->
+                    def mix=read(path)
+                    mix.mixins.each { name -> assert z.getEntry((mix.package+'.'+name).replace('.','/')+'.class') }
+                }
+            }
+            if(rootProject.hasProperty('buildReceipt')){
+                def receipt=rootProject.file("build/receipts/"+edition+".txt")
+                receipt.parentFile.mkdirs()
+                receipt.setText(artifact.absolutePath,'UTF-8')
+            }
+            logger.lifecycle("Verified (${mode}): "+artifact.absolutePath)
+        }
+    }
+    tasks.register('worldgenChecks',JavaExec){
+        dependsOn testClasses
+        classpath=sourceSets.test.runtimeClasspath
+        mainClass='fr.lotaku.radiantisles.world.WorldgenChecks'
+        enableAssertions=true
+        maxHeapSize='1G'
+        workingDir=layout.buildDirectory.get().asFile
+    }
+    // Standalone test mains, not JUnit.
+    tasks.named('test') { failOnNoDiscoveredTests=false; dependsOn 'worldgenChecks','profileChecks' }
+    tasks.register('profileChecks',JavaExec){
+        dependsOn configCompilerClasses
+        classpath=sourceSets.configCompiler.runtimeClasspath
+        mainClass='ProfileChecks'
+        args rootDir.absolutePath,layout.buildDirectory.dir('profile-tests').get().asFile.absolutePath,edition,sub.version.toString(),revision,'test'
+    }
+    if(edition=='chocolate'){
+        tasks.register('siteChecks',JavaExec){
+            dependsOn testClasses
+            classpath=sourceSets.test.runtimeClasspath
+            mainClass='fr.lotaku.radiantisles.world.Focus'
+            enableAssertions=true
+            workingDir=layout.buildDirectory.get().asFile
+        }
+        tasks.named('test'){ dependsOn 'siteChecks' }
+    }
+    tasks.named('check'){dependsOn verify}
+    rootProject.tasks.register('build'+edition.capitalize()){ group='build'; dependsOn verify }
 }
-['compileJava','processResources','sourcesJar'].each { tasks.named(it) { dependsOn prepareProfile } }
+tasks.register('validateConfiguration'){ group='verification';dependsOn profileTasks }
+tasks.register('buildAllEditions'){ group='build';dependsOn 'buildVanilla','buildChocolate' }
+tasks.register('sourceArchive',Zip){
+    dependsOn 'validateConfiguration'
+    archiveFileName="Radianite-mod-${vanilla_version}-${chocolate_version}-source.zip"
+    destinationDirectory=layout.buildDirectory.dir('distributions')
+    into('Radianite-mod'){ from sourceFiles; filesMatching(['gradlew','BUILD-*.sh']){ permissions { unix('755') } } }
+}
+tasks.named('assemble'){dependsOn 'buildAllEditions'}
+tasks.named('check'){dependsOn subprojects.collect { it.tasks.named('check') }}
+tasks.named('clean'){dependsOn subprojects.collect { it.tasks.named('clean') }}

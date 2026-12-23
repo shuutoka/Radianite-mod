@@ -1,0 +1,36 @@
+{
+  "required": true,
+  "package": "fr.lotaku.radiantisles.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "ChunkGeneratorsMixin",
+    "HostileSpawnMixin",
+    "LowerVegetationMixin",
+    "LowerWaterFilterMixin",
+    "OreHeightMixin",
+    "MinecraftServerMixin",
+    "SpreadingPlacementAccess",
+    "StructureStateAccess",
+    "StructureStateRingsMixin",
+    "ConcentricPlacementMixin",
+    "StructureGenerationMixin",
+    "RoadProjectionMixin",
+    "VillageDeckMixin",
+    "VillagePieceAccess",
+    "JigsawVillageMixin",
+    "StrongholdSiteMixin",
+    "StructureCheckMixin",
+    "ExplorationMapMixin",
+    "MapPreviewMixin",
+    "ContainerLootMixin",
+    "ChunkPoiMixin",
+    "SurfaceFishMixin",
+    "SpringTraceMixin",
+    "BuriedGeodeMixin",
+    "CampRewardMixin",
+    "StreetSocketMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

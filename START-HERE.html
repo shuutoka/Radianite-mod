@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Build Radianite</title>
+<style>body{max-width:44rem;margin:6vh auto;padding:1em;font:18px/1.6 system-ui;color:#ecf6ff;background:#152039}h1,a{color:#92e8ca}code{color:#ffc984}</style>
+<h1>Build Radianite</h1><p>Already have the right JAR? Skip compilation and go to installation.</p>
+<ol><li>Extract the entire ZIP into a writable folder. Install <a href="https://adoptium.net/temurin/releases/?version=25">JDK 25</a>. Make sure java and javac are on PATH.</li>
+<li>Double-click <code>BUILD-WINDOWS.bat</code> or open a terminal in this folder and run <code>sh BUILD-LINUX.sh</code> or <code>sh BUILD-MACOS.sh</code>.</li>
+<li>Enter <code>vanilla</code> or <code>chocolate</code>. Stay online for the first build: Gradle downloads the tools, game and libraries. Wait for verification.</li>
+<li>Find the new JAR in <code>output</code>. On failure see <a href="docs/BUILDING.md">BUILDING.md</a> and build-EDITION.log. Do not install an older output by mistake.</li></ol>
+<h2>Installation</h2>For Minecraft Java 26.3 install Fabric Loader 0.20.1 and Fabric API 0.168.0+26.3. Put the API and one matching Radianite JAR in mods. Back up saves. Create a new world and select Radianite — Floating Islands.

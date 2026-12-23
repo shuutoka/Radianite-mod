@@ -1,0 +1,9 @@
+{
+  "name": "Default Vanilla",
+  "format": 1,
+  "edition": "vanilla",
+  "sourceVersion": "0.5.16",
+  "minecraft": "26.3",
+  "schemaVersion": 1,
+  "parameters": {}
+}

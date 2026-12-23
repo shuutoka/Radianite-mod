@@ -1,0 +1,44 @@
+{
+  "statuses": [
+    "official",
+    "experimental",
+    "unsupported"
+  ],
+  "targets": [
+    {
+      "minecraft": "26.3",
+      "java": 25,
+      "loader": "0.20.1",
+      "fabricApi": "0.168.0+26.3",
+      "loom": "1.18.4",
+      "mappings": "official unobfuscated",
+      "adapter": "fabric-26.3",
+      "editions": [
+        "vanilla",
+        "chocolate"
+      ],
+      "status": "official",
+      "compilation": "Gradle Wrapper, Java 25",
+      "gameplay": "focused server checks only; client pending",
+      "limitations": [
+        "Mixins and registry access are specific to 26.3."
+      ]
+    },
+    {
+      "minecraft": "26.2",
+      "status": "unsupported",
+      "editions": [],
+      "compilation": "not tested",
+      "gameplay": "not tested",
+      "adapter": null
+    },
+    {
+      "minecraft": "26.4",
+      "status": "unsupported",
+      "editions": [],
+      "compilation": "not tested",
+      "gameplay": "not tested",
+      "adapter": null
+    }
+  ]
+}

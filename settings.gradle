@@ -6,4 +6,11 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'radianite-chocolate'
+rootProject.name = 'Radianite-mod'
+include 'vanilla', 'chocolate'
+['vanilla','chocolate'].each { id ->
+    project(":"+id).projectDir = file("editions/"+id)
+}
+// Include repository hygiene files in the Gradle-generated public source ZIP.
+org.apache.tools.ant.DirectoryScanner.removeDefaultExclude('**/.gitignore')
+org.apache.tools.ant.DirectoryScanner.removeDefaultExclude('**/.gitattributes')

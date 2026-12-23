@@ -1,4 +1,10 @@
 .gradle/
 build/
 run/
-.gradle-user/
+logs/
+output/
+.idea/
+.vscode/
+*.iml
+*.log
+__pycache__/
