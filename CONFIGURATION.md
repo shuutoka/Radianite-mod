@@ -1,6 +1,6 @@
 # Build configuration · schema 1
 
-Edit only radianite-config.json in the project root. Keep radianite-config.default.json as the reference. On JDK 25 run `.\gradlew.bat prepareRadianiteProfile` for validation or `.\gradlew.bat clean build` for the whole project. On Unix use ./gradlew. Output: build/libs/radianite-chocolate-0.9.1.jar. Install only that mod JAR with Fabric API, not the sources artifact or another edition. Keep a separate copy of each custom profile and its matching JAR.
+Edit only radianite-config.json in the project root. Keep radianite-config.default.json as the reference. On JDK 25 run `.\gradlew.bat prepareRadianiteProfile` for validation or `.\gradlew.bat clean build` for the whole project. On Unix use ./gradlew. Output: build/libs/radianite-chocolate-0.9.2.jar. Install only that mod JAR with Fabric API, not the sources artifact or another edition. Keep a separate copy of each custom profile and its matching JAR.
 
 Prepare checks JSON syntax, duplicates, types, key set, bounds and cross-field constraints. It generates BuildTuning and resources under build/generated/radianite. Changes to the compiler, templates, schema and both inputs feed Gradle's task graph. The JAR contains its own effective JSON. Startup prints the SHA-256 of sorted flattened key/value pairs and whether they match the reference. This describes configuration, not a signature of the binary. Restore the reference file over the editable file to return to defaults.
 
@@ -207,7 +207,7 @@ The sampler's domain, physical safety checks, collision reach, dry spawn checks,
 All 17 new fields are required for new builds. Copy them from the supplied reference when upgrading custom JSON. minY ≤ maxY and both must be inside the configured dimension. Vanilla bypasses regulation. Adaptive uses the original density logic. Local_cap ignores density and applies all enabled local checks together. See COMMANDS.md for runtime names and COMMANDS.md for the experimental defaults.
 
 
-## Chocolate 0.9.1
+## Chocolate 0.9.2
 Use the supplied full profile. Each site has enabled (boolean, true), spacing (4–256 chunks) and weights (1–100 per named variant). Disabling removes its natural structure set, not the resource. One candidate selects one weighted template. Separation is floor(spacing/3); biome and support checks may reject a site. Spacing is not a guaranteed distance. Site settings affect the world profile.
 
 |sites key|Default spacing|Relative weights|
@@ -231,18 +231,18 @@ ember.burnTicks: 2–32767, default 18400. Uses the same fast cooking reduction 
 - Both envelopes must remain valid even if toggled off. The highest snow block plus clearance must be below -64. The highest roof plus separation must be below the lowest possible snow. At least 52 blocks of vertical range are reserved below the lowest roof. Dimensions are not auto-expanded. Consult config-tools/schema.json for scalar limits.
 - Generate new worlds for changed geometry. The compiled world profile includes the added settings. Keep older custom builds with their saves.
 
-### Lower World ore and water settings (0.9.1)
+### Lower World ore and water settings (0.9.2)
 - lower.veins.* controls base attempts per chunk (integer 0–32; zero disables that family). Defaults: coal 3, iron 7, copper 5, gold 3, redstone 5, lapis 4, diamond 6, emerald 2. Existing lower.diamondMultiplier (2) and lower.emeraldMultiplier (3) still multiply their own base attempts (0–8). Attempts are not guaranteed veins or abundance ratios. Heights start four blocks above the bottom and scale to the local roof. Ore targets use the vanilla deepslate replacement tag. No changes to island ores. Add the new veins object to older build configurations before compiling. As before, custom generation profiles require matching saves.
 - aquatic.pondPercent = 100, lakePercent = 70, riverPercent = 70, coastPercent = 24, openOceanPercent = 4. One roll per family attempt, after spacing selection. Percentages are gates, not guarantees. Four or more dry samples in eight directions seven blocks away indicate a pond. Ocean coast requires one dry sample at 14 blocks. Rivers require a level source-water footprint.
 - aquatic.oceanEnabled = true, frozenEnabled = false, oceanCrops = false. Enabling frozen eligibility never permits placement on ice. Crop support is moss; ordinary updates may break crops. Other family weights are unchanged.
 
-### Placement in 0.9.1
+### Placement in 0.9.2
 The portal exclusion compares nearby original candidates by stable seed rank, even before a start exists. Separate host islands are exempt. A losing candidate is discarded, never moved. Distance applies to anchors, not portal edges. Grid adaptation must be enabled. Only newly generated terrain uses these rules. Site-only locate queries still inspect at most two spread rings. A smaller cell size also reduces their search distance in blocks.
 
-### Lower World hazards (0.9.1)
+### Lower World hazards (0.9.2)
 Set `lower.dripstoneEnabled` (boolean, default true) and `lower.dripstonePercent` (integer, 0–100, default 32) in radianite-config.json before building. Add both keys to older custom profiles. Zero disables clusters. Percentage is the chance of a cluster attempt per 16 × 16 cell, not ground coverage. Air, substrate, city and snow clearance checks can reduce coverage. This is separate from the island cave biome weight. Use a new world for a changed profile.
 
-## Village integration 0.9.1
+## Village integration 0.9.2
 
 Build settings in radianite-config.json, under structures. Rebuild after edits; merge these keys into older profiles. Distances are blocks.
 - supportDepth = 10 (3–12): maximum vertical foundation fill. roadCut = 2 (1–3): cap on local road lowering, not head clearance.
@@ -279,3 +279,82 @@ Edit radianite-config.json before building. `maps.campRadius`: 0–1900 blocks i
 ## Potion settings (Chocolate only)
 
 `gameplay.drinkableStack`: 1–16, default 16. `gameplay.splashStack`: 1–8, default 8. Lingering potions stay unchanged. These are build settings, not live server commands. Existing stacks retain serialized limits; lowering a setting does not split existing inventory contents. Use a consistent profile. No global item defaults change.
+
+## Living Villages — 0.9.2
+
+All keys below belong to gameplay in radianite-config.json. Rebuild after editing. Time values ending in Seconds use seconds; all other intervals, durations and cooldowns use game ticks (20 per second at full speed). Ranges are in blocks, damage in HP, chance and growth in percent. Basic covers trading levels 1–3. Supply limits apply per villager; the feeding cooldown follows the animal. Daily quotas follow the Overworld day. The smith uses a three-block repair range. Feather timers count active adult ticks. Keep featherMinTicks <= featherMaxTicks.
+
+Each profession switch enables only that job. clericHealing controls the entire Cleric ability; masterCleric toggles the one-time refill and potion upgrade. The three wheatMax settings are inclusive total maxima for Fortune I, II and III+. A value of 1 disables the bonus at that tier. Book settings control the Master guardian attack.
+
+| Key | Default | Range |
+|---|---:|---|
+| `clericHealing` | true | boolean |
+| `clericCapacity` | 3 | 1–16 |
+| `clericRange` | 8 | 1–12 |
+| `clericCooldown` | 600 | 20–72000 |
+| `clericDailyRestocks` | 1 | 0–8 |
+| `feathers` | true | boolean |
+| `fortuneWheat` | true | boolean |
+| `weaponsmith` | true | boolean |
+| `toolsmith` | true | boolean |
+| `fisherman` | true | boolean |
+| `cartographer` | true | boolean |
+| `armorer` | true | boolean |
+| `shepherd` | true | boolean |
+| `leatherworker` | true | boolean |
+| `fletcher` | true | boolean |
+| `mason` | true | boolean |
+| `butcher` | true | boolean |
+| `librarian` | true | boolean |
+| `nitwit` | true | boolean |
+| `masterCleric` | true | boolean |
+| `featherMinTicks` | 8400 | 20–72000 |
+| `featherMaxTicks` | 14400 | 20–72000 |
+| `smithCooldown` | 600 | 20–72000 |
+| `feedCooldown` | 1400 | 20–72000 |
+| `spiritDuration` | 240 | 20–72000 |
+| `summonCooldown` | 1800 | 20–72000 |
+| `nitwitCooldown` | 1800 | 20–72000 |
+| `feedInterval` | 40 | 20–72000 |
+| `smithCapacity` | 3 | 1–24 |
+| `smithDailyRefills` | 1 | 0–24 |
+| `feedRange` | 8 | 1–24 |
+| `growthPercent` | 10 | 1–100 |
+| `spiritDaily` | 2 | 0–24 |
+| `auraRange` | 10 | 1–24 |
+| `summonRange` | 8 | 1–24 |
+| `nitwitChance` | 5 | 0–100 |
+| `bookFireSeconds` | 4 | 1–24 |
+| `wheatMax1` | 2 | 1–16 |
+| `wheatMax2` | 3 | 1–16 |
+| `wheatMax3` | 4 | 1–16 |
+| `fletcherRange` | 6 | 1–16 |
+| `fletcherDamage` | 2 | 1–40 |
+| `fletcherKnockback` | 0 | 0–5 |
+| `fletcherCooldown` | 160 | 20–72000 |
+| `masonRange` | 6 | 1–16 |
+| `masonDamage` | 1 | 1–40 |
+| `masonKnockback` | 1 | 0–5 |
+| `masonCooldown` | 160 | 20–72000 |
+| `butcherRange` | 5 | 1–16 |
+| `butcherDamage` | 7 | 1–40 |
+| `butcherKnockback` | 2 | 0–5 |
+| `butcherCooldown` | 600 | 20–72000 |
+| `bookRange` | 9 | 1–16 |
+| `bookDamage` | 1 | 1–40 |
+| `bookKnockback` | 0 | 0–5 |
+| `bookCooldown` | 60 | 20–72000 |
+| `toolBasicChance` | 10 | 0–100 |
+| `toolBasicSeconds` | 10 | 1–3600 |
+| `toolExpertChance` | 20 | 0–100 |
+| `toolExpertSeconds` | 30 | 1–3600 |
+| `toolMasterChance` | 30 | 0–100 |
+| `toolMasterSeconds` | 90 | 1–3600 |
+| `fishBasicChance` | 10 | 0–100 |
+| `fishBasicSeconds` | 10 | 1–3600 |
+| `fishExpertChance` | 20 | 0–100 |
+| `fishExpertSeconds` | 30 | 1–3600 |
+| `fishMasterChance` | 30 | 0–100 |
+| `fishMasterSeconds` | 300 | 1–3600 |
+| `mapSeconds` | 120 | 1–3600 |
+| `masterMapSeconds` | 240 | 1–3600 |

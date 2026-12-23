@@ -1350,5 +1350,330 @@
     "min": 1,
     "max": 8,
     "description": "Maximum ordinary splash potion stack."
+  },
+  "gameplay.feathers": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: feathers"
+  },
+  "gameplay.fortuneWheat": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: fortuneWheat"
+  },
+  "gameplay.weaponsmith": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: weaponsmith"
+  },
+  "gameplay.toolsmith": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: toolsmith"
+  },
+  "gameplay.fisherman": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: fisherman"
+  },
+  "gameplay.cartographer": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: cartographer"
+  },
+  "gameplay.armorer": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: armorer"
+  },
+  "gameplay.shepherd": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: shepherd"
+  },
+  "gameplay.leatherworker": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: leatherworker"
+  },
+  "gameplay.fletcher": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: fletcher"
+  },
+  "gameplay.mason": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: mason"
+  },
+  "gameplay.butcher": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: butcher"
+  },
+  "gameplay.librarian": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: librarian"
+  },
+  "gameplay.nitwit": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: nitwit"
+  },
+  "gameplay.masterCleric": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: masterCleric"
+  },
+  "gameplay.featherMinTicks": {
+    "min": 20,
+    "max": 72000,
+    "description": "Living Villages: featherMinTicks"
+  },
+  "gameplay.featherMaxTicks": {
+    "min": 20,
+    "max": 72000,
+    "description": "Living Villages: featherMaxTicks"
+  },
+  "gameplay.smithCooldown": {
+    "min": 20,
+    "max": 72000,
+    "description": "Living Villages: smithCooldown"
+  },
+  "gameplay.feedCooldown": {
+    "min": 20,
+    "max": 72000,
+    "description": "Living Villages: feedCooldown"
+  },
+  "gameplay.spiritDuration": {
+    "min": 20,
+    "max": 72000,
+    "description": "Living Villages: spiritDuration"
+  },
+  "gameplay.summonCooldown": {
+    "min": 20,
+    "max": 72000,
+    "description": "Living Villages: summonCooldown"
+  },
+  "gameplay.nitwitCooldown": {
+    "min": 20,
+    "max": 72000,
+    "description": "Living Villages: nitwitCooldown"
+  },
+  "gameplay.feedInterval": {
+    "min": 20,
+    "max": 72000,
+    "description": "Living Villages: feedInterval"
+  },
+  "gameplay.smithCapacity": {
+    "min": 1,
+    "max": 24,
+    "description": "Living Villages: smithCapacity"
+  },
+  "gameplay.smithDailyRefills": {
+    "min": 0,
+    "max": 24,
+    "description": "Living Villages: smithDailyRefills"
+  },
+  "gameplay.feedRange": {
+    "min": 1,
+    "max": 24,
+    "description": "Living Villages: feedRange"
+  },
+  "gameplay.growthPercent": {
+    "min": 1,
+    "max": 100,
+    "description": "Living Villages: growthPercent"
+  },
+  "gameplay.spiritDaily": {
+    "min": 0,
+    "max": 24,
+    "description": "Living Villages: spiritDaily"
+  },
+  "gameplay.auraRange": {
+    "min": 1,
+    "max": 24,
+    "description": "Living Villages: auraRange"
+  },
+  "gameplay.summonRange": {
+    "min": 1,
+    "max": 24,
+    "description": "Living Villages: summonRange"
+  },
+  "gameplay.nitwitChance": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: nitwitChance"
+  },
+  "gameplay.bookFireSeconds": {
+    "min": 1,
+    "max": 24,
+    "description": "Living Villages: bookFireSeconds"
+  },
+  "gameplay.wheatMax1": {
+    "min": 1,
+    "max": 16,
+    "description": "Living Villages: wheatMax1"
+  },
+  "gameplay.wheatMax2": {
+    "min": 1,
+    "max": 16,
+    "description": "Living Villages: wheatMax2"
+  },
+  "gameplay.wheatMax3": {
+    "min": 1,
+    "max": 16,
+    "description": "Living Villages: wheatMax3"
+  },
+  "gameplay.fletcherRange": {
+    "min": 1,
+    "max": 16,
+    "description": "Living Villages: fletcherRange"
+  },
+  "gameplay.fletcherDamage": {
+    "min": 1,
+    "max": 40,
+    "description": "Living Villages: fletcherDamage"
+  },
+  "gameplay.fletcherKnockback": {
+    "min": 0,
+    "max": 5,
+    "description": "Living Villages: fletcherKnockback"
+  },
+  "gameplay.fletcherCooldown": {
+    "min": 20,
+    "max": 72000,
+    "description": "Living Villages: fletcherCooldown"
+  },
+  "gameplay.masonRange": {
+    "min": 1,
+    "max": 16,
+    "description": "Living Villages: masonRange"
+  },
+  "gameplay.masonDamage": {
+    "min": 1,
+    "max": 40,
+    "description": "Living Villages: masonDamage"
+  },
+  "gameplay.masonKnockback": {
+    "min": 0,
+    "max": 5,
+    "description": "Living Villages: masonKnockback"
+  },
+  "gameplay.masonCooldown": {
+    "min": 20,
+    "max": 72000,
+    "description": "Living Villages: masonCooldown"
+  },
+  "gameplay.butcherRange": {
+    "min": 1,
+    "max": 16,
+    "description": "Living Villages: butcherRange"
+  },
+  "gameplay.butcherDamage": {
+    "min": 1,
+    "max": 40,
+    "description": "Living Villages: butcherDamage"
+  },
+  "gameplay.butcherKnockback": {
+    "min": 0,
+    "max": 5,
+    "description": "Living Villages: butcherKnockback"
+  },
+  "gameplay.butcherCooldown": {
+    "min": 20,
+    "max": 72000,
+    "description": "Living Villages: butcherCooldown"
+  },
+  "gameplay.bookRange": {
+    "min": 1,
+    "max": 16,
+    "description": "Living Villages: bookRange"
+  },
+  "gameplay.bookDamage": {
+    "min": 1,
+    "max": 40,
+    "description": "Living Villages: bookDamage"
+  },
+  "gameplay.bookKnockback": {
+    "min": 0,
+    "max": 5,
+    "description": "Living Villages: bookKnockback"
+  },
+  "gameplay.bookCooldown": {
+    "min": 20,
+    "max": 72000,
+    "description": "Living Villages: bookCooldown"
+  },
+  "gameplay.toolBasicChance": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: toolBasicChance"
+  },
+  "gameplay.toolBasicSeconds": {
+    "min": 1,
+    "max": 3600,
+    "description": "Living Villages: toolBasicSeconds"
+  },
+  "gameplay.toolExpertChance": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: toolExpertChance"
+  },
+  "gameplay.toolExpertSeconds": {
+    "min": 1,
+    "max": 3600,
+    "description": "Living Villages: toolExpertSeconds"
+  },
+  "gameplay.toolMasterChance": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: toolMasterChance"
+  },
+  "gameplay.toolMasterSeconds": {
+    "min": 1,
+    "max": 3600,
+    "description": "Living Villages: toolMasterSeconds"
+  },
+  "gameplay.fishBasicChance": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: fishBasicChance"
+  },
+  "gameplay.fishBasicSeconds": {
+    "min": 1,
+    "max": 3600,
+    "description": "Living Villages: fishBasicSeconds"
+  },
+  "gameplay.fishExpertChance": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: fishExpertChance"
+  },
+  "gameplay.fishExpertSeconds": {
+    "min": 1,
+    "max": 3600,
+    "description": "Living Villages: fishExpertSeconds"
+  },
+  "gameplay.fishMasterChance": {
+    "min": 0,
+    "max": 100,
+    "description": "Living Villages: fishMasterChance"
+  },
+  "gameplay.fishMasterSeconds": {
+    "min": 1,
+    "max": 3600,
+    "description": "Living Villages: fishMasterSeconds"
+  },
+  "gameplay.mapSeconds": {
+    "min": 1,
+    "max": 3600,
+    "description": "Living Villages: mapSeconds"
+  },
+  "gameplay.masterMapSeconds": {
+    "min": 1,
+    "max": 3600,
+    "description": "Living Villages: masterMapSeconds"
   }
 }

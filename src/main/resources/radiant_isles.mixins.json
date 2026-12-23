@@ -43,9 +43,17 @@
     "PotionInventoryMixin",
     "PotionContainerMixin",
     "SingleBrewMixin",
-    "PotionHopperMixin"
+    "PotionHopperMixin",
+    "AnimalCareMixin",
+    "FeatherMixin",
+    "HarvestMixin",
+    "SurvivorMixin",
+    "MarkerAccess"
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "client": [
+    "SpiritVisibilityMixin"
+  ]
 }

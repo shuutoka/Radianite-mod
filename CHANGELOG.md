@@ -1,3 +1,11 @@
+# Radianite Chocolate 0.9.2 — Living Villages
+
+- Give adult chickens a separate feather timer and add a mature wheat bonus for Fortune axes and hoes. Keep normal seed and death drops.
+- Share persistent supplies and worksite checks between Clerics and Weaponsmiths. Upgrade Master Clerics to splash Regeneration II. Feed lambs and calves with an animal-owned cooldown.
+- Add trade rewards for Toolsmiths, Fishermen and Cartographers and profession-level protection for Armorers.
+- Add short-range defensive throws for Fletchers, Masons and Butchers. Librarians can summon temporary guardians. Nitwits can summon a snow golem after health loss.
+- Scope all gameplay hooks to the island Overworld. No terrain, recipe, structure, loot table or global item changes.
+
 # Radianite Chocolate 0.9.1 — Exploration Maps and Village Layouts and Brewing
 
 - Resolve abandoned camp map rewards from accepted structure starts. Prefer a different camp, otherwise sample a village or return an empty map. Leave pool weights and camp frequency unchanged.

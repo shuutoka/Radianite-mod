@@ -1,20 +1,24 @@
-# Radianite Chocolate 0.9.1 — Exploration Maps and Village Layouts and Brewing
+# Radianite Chocolate 0.9.2 — Living Villages
 
-- Resolve abandoned camp map rewards from accepted structure starts. Prefer a different camp, otherwise sample a village or return an empty map. Leave pool weights and camp frequency unchanged.
-- Compare up to eight vanilla village plans by functional buildings, services and estimated street length. Retry through the original jigsaw pools, not by inserting disconnected houses. Trim unused street branches before validation; retain terrain, reservation, foundation and path checks.
-- Include Drypond, Igloopond, Cache and Secret in the fallback destination pool.
-- Set stack components on qualifying potions in Radianite inventories. Keep vanilla component matching, bottle returns and projectile consumption. Limit hopper insertion to one potion per brewing slot and refuse to brew overfilled slots. Leave Cleric supplies independent.
+## Changes
 
-## Implementation and checks
+- Add independent chicken molting and Fortune wheat yields. Share worksite supplies, timers and persistent villager state. Add golem repairs, Master Cleric regeneration, animal care, trade buffs and Armorer protection.
+- Add close-range defensive throws, Librarian guardians and Nitwit snow golems. Only the Radianite Overworld enables these abilities. No Vanilla edition changes.
+- Edit gameplay in radianite-config.json and rebuild. CONFIGURATION.md includes key names, ranges and defaults. The old Cleric stock fields remain readable.
 
-The common chest reward sequence could claim or locate a destination and render a biome preview during loot creation. The replacement intercepts that camp map sequence only under the island generator. It scans at most 4,096 cached start records per roll, skips the containing structure, and chooses the closest known camp or samples alternatives uniformly by site. No chunk generation, locate call or preview rasterization is requested by the replacement. Terrain appears during exploration. The index is populated during generation and chunk load, not persisted separately. Unloaded starts not seen since restart, evicted entries and unexplored destinations can be missed. Maps are based on accepted starts, not an inspection of surviving blocks.
+## Focused checks
 
-Compiled with JDK 25 (Prepare, javac and jar directly, not a Gradle invocation). Local offline Fabric 26.3 dedicated servers with a separate test harness, seed 1. Common chest loot seed 534201: empty index and out-of-range target returned empty maps. A generated snowy village produced a named, marked map. Controlled tests, not a latency guarantee. No second natural camp or every alternate family verified in play.
+Java 25, Minecraft 26.3, Fabric Loader 0.20.1 and Fabric API 0.168.0+26.3. Compiled with the project profile generator, javac and jar directly. Offline dedicated server with an external test harness, seed 1. The harness is not shipped. Tests used controlled positions, calls and entity ticks rather than extended play.
 
-Seed 1, snowy village at chunk (-11,-47): the Chocolate 0.9.0 save had 13 functional buildings and 34 street pieces (304 estimated blocks). Both updates produced 13 buildings and 19 street pieces (215 estimated blocks), a 29% reduction in estimated length. A plains start at (-22,-58) retained three buildings and four street pieces in both editions. Empty-index loot unpack took 6 ms in Vanilla and 8 ms in Chocolate on the final runs. The fallback marker was at X -170, Z -748.
+- Adult chicken: 9,794 ticks sampled; forcing one remaining tick produced one feather. Mature wheat: 40 rolls per tool and tier. Iron hoes and axes yielded 1, 1–2, 1–3 and 1–4 wheat; the pickaxe stayed at one.
+- Shepherd and Leatherworker: 10,000 growth ticks became 9,000. A second worker left the same animal at 9,000.
+- Weaponsmith: iron golem 10 → 35 HP. Master Cleric: one splash, Regeneration II, 10 → 13 HP after 55 ticks. Both retained stock 2 and deadline 713 after entity serialization at tick 113. Calling the work handler with the assigned station restored 3. No extra healing hook.
+- Repeated completed-trade callbacks at levels 1/4/5: Haste I for 10/30/90 seconds, Luck I for 10/30/300 seconds and map Speed I/I/II for 120/120/240 seconds. Effect durations checked, not probability distributions.
+- Armorer: 3/5/6/8/8 armor points as rank changed; no armor dropped on death. A transient marker armor stand displays the chestplate. The wearer receives the item's actual attribute modifiers, not a removable chest inventory item.
+- Fletcher/Mason/Butcher: blocked by an intervening villager, then dealt 2/1/7 HP to a pillager. Master spirit book: 1 HP and 80 fire ticks. All five auras checked against a zombie threat. Summon timer 240 ticks; saved and restored count 1 with unchanged deadline. Simulated expiry and owner removal both dismissed the spirit.
+- Nitwit: one snow golem across 350 forced damage events. After server restart, the saved deadline remained 1900 and 350 calls to the summon handler bypassing the timer yielded no additional golem.
+- Ordinary preset control: no feather timer, bonus wheat, accelerated growth, repairs, healing, armor, defensive throws, summons or trade buffs in corresponding scenarios.
 
-The street metric sums the longer horizontal bounding-box side of street pieces, not actual walking distance. Counts exclude farm, pen, stable, accessory and meeting point templates. No universal ratio is guaranteed. Ambiguous parent links are retained; trimming skips plans over 256 pieces. Existing chunks are not rebuilt. Client navigation, visuals and full gameplay remain owner checks.
+## Remaining checks and limits
 
-## Chocolate potion checks
-
-Server inventory: 17 water potions merged to 16 + 1; Healing remained distinct. Inventory serialization and reload preserved 16, splitting returned 4. Drinking left 15 and returned one bottle. Throwing and dispenser activation each consumed one splash potion from eight. Direct hopper transfer of five filled three single slots and left two; overfilled input failed the brew check. Brewing produced awkward, then splash (limit 8), then lingering (limit 1). In an ordinary preset with Chocolate, drinkable and splash limits stayed at one, as in the Vanilla edition. No client drag/drop simulation or third-party container tests. Limits travel with the stack; unusual containers or unhandled acquisition routes may retain vanilla limits until inventory handling.
+No graphical client run. Check the armor overlay during walking and sleeping, guardian translucency and projectile appearance in game. The invisible glowing guardian uses the client's friendly-invisibility rendering path. AI queries are staggered, so actions may lag deadlines by up to one scan interval. Normal job schedules, daily quota rollover, all terrain conditions, knockback travel distances and long-term balance were not exhaustively tested. A snow golem removed externally without a death event can leave a stale ownership lock. No external mod campaign or world generation benchmark was run.

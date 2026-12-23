@@ -33,7 +33,7 @@ public class Prepare {
         Path root=Path.of(args[0]),out=Path.of(args[1]),tools=root.resolve("config-tools");
         var schema=load(tools.resolve("schema.json"));var config=load(root.resolve("radianite-config.json"));var ref=load(root.resolve("radianite-config.default.json"));
         var m=new TreeMap<String,JsonElement>();var defaults=new TreeMap<String,JsonElement>();flatten(config,"",m);flatten(ref,"",defaults);
-        if(!hash(defaults.toString()).equals("c3c9429cbf1e3f0cb29b90c84014c352100089db7e4051b8fa74e70fdbad58e4"))fail("radianite-config.default.json","reference has been changed");
+        if(!hash(defaults.toString()).equals("505f5ea4442c8cf2e500623756ddde68b71c42afedefc47b85e64a8a7803722b"))fail("radianite-config.default.json","reference has been changed");
         StringBuilder java=new StringBuilder("package fr.lotaku.radiantisles.world;\npublic final class BuildTuning { private BuildTuning() {}\n");
         for(String k:m.keySet())if(!schema.has(k))fail(k,"unknown setting");
         for(String k:schema.keySet()){
@@ -53,6 +53,7 @@ public class Prepare {
         java.util.function.ToIntFunction<String> n=k->m.get(k).getAsInt();
         if(n.applyAsInt("mobs.minY")>n.applyAsInt("mobs.maxY") || n.applyAsInt("mobs.minY")<n.applyAsInt("world.minY") ||
            n.applyAsInt("mobs.maxY")>=n.applyAsInt("world.topExclusive"))fail("mobs.minY / mobs.maxY","expected ordered boundaries inside the dimension");
+        if(n.applyAsInt("gameplay.featherMinTicks")>n.applyAsInt("gameplay.featherMaxTicks"))fail("gameplay.featherMinTicks","exceeds maximum");
         var cats=config.getAsJsonObject("categories");int starters=0;
         for(String name:cats.keySet()){String k="categories."+name+".";
             for(String suffix:List.of("Radius","Depth","Y"))if(n.applyAsInt(k+"min"+suffix)>n.applyAsInt(k+"max"+suffix))fail(k+"min"+suffix,"exceeds maximum");
