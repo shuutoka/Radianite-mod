@@ -8,3 +8,4 @@ output/
 *.iml
 *.log
 __pycache__/
+website/dist/

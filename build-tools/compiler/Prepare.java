@@ -44,6 +44,7 @@ public class Prepare {
     public static void main(String[] args)throws Exception{
         Path root=Path.of(args[0]),out=Path.of(args[1]),tools=root.resolve("config");
         String edition=args[2],version=args[3],revision=args[4];
+        String target=args.length>6?args[6]:"26.3", status=args.length>7?args[7]:"official";
         boolean chocolate=edition.equals("chocolate");
         if(!chocolate && !edition.equals("vanilla"))fail(edition,"unknown edition");
         var catalog=load(tools.resolve("schema/settings.json"));
@@ -66,7 +67,7 @@ public class Prepare {
         var keys=Set.of("format","edition","schemaVersion","name","minecraft","sourceVersion","parameters");
         for(String k:input.keySet())if(!keys.contains(k))fail(k,"unexpected profile field");
         require(input,"format",1);require(input,"edition",edition);require(input,"schemaVersion",1);
-        require(input,"minecraft","26.3");require(input,"sourceVersion",version);
+        require(input,"minecraft",target);require(input,"sourceVersion",version);
         if(!input.has("name")||!input.get("name").isJsonPrimitive()||!input.getAsJsonPrimitive("name").isString()
                 ||input.get("name").getAsString().isBlank())fail("name","expected a non-empty profile name");
         if(!input.has("parameters")||!input.get("parameters").isJsonObject())fail("parameters","expected a map of setting IDs");
@@ -130,9 +131,10 @@ public class Prepare {
         if(chocolate)ChocolateProfile.generate(root.resolve("editions/chocolate"),res,config);
         var build=new JsonObject();
         build.addProperty("edition",edition);build.addProperty("version",version);
-        build.addProperty("minecraft","26.3");build.addProperty("schemaVersion",1);
+        build.addProperty("minecraft",target);build.addProperty("compatibility",status);build.addProperty("schemaVersion",1);
         build.addProperty("sourceRevision",revision);
-        build.addProperty("type",m.equals(defaults)?"official":"custom");
+        build.addProperty("type",!status.equals("official")?"experimental":m.equals(defaults)?"official":"custom");
+        if(!status.equals("official"))build.addProperty("warning","Unofficial target: compilation does not guarantee runtime or save integrity. Back up worlds.");
         build.addProperty("fingerprint",fingerprint);
         build.addProperty("configuration","radianite-config.json");
         Files.writeString(res.resolve("radianite-build.json"),JSON.toJson(build)+"\n");

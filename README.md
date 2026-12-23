@@ -4,8 +4,8 @@ A Fabric world preset for exploring a vertical Overworld of floating islands. Ar
 
 | Standalone edition | Version | Content |
 |---|---|---|
-| Vanilla | 0.5.16 | Floating Island World Generation with Minecraft content, adaptive villages, maps and configurable mob regulation |
-| Chocolate | 0.9.4 | Enhanced Floating Worlds: the Lower World, powder snow, environmental structures, Ember, alchemy, animal care and Living Villages |
+| Vanilla | 0.5.17 | Floating Island World Generation with Minecraft content, adaptive villages, maps and configurable mob regulation |
+| Chocolate | 0.9.5 | Enhanced Floating Worlds: the Lower World, powder snow, environmental structures, Ember, alchemy, animal care and Living Villages |
 | Cinnamon | Planned | Nemesis World; no implementation or downloadable build |
 
 ## Install
@@ -23,3 +23,7 @@ Developers: run `./gradlew buildAllEditions` or `.\gradlew.bat buildVanilla`. Di
 Phase 1 unifies sources. [Build guide](docs/BUILDING.md) · [Configuration](docs/CONFIGURATION.md) · [Compatibility](docs/COMPATIBILITY.md) · [Commands](docs/COMMANDS.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Contributing](docs/CONTRIBUTING.md) · [Changelog](CHANGELOG.md). Radianite Builder, the planned GitHub Pages visual editor and build-kit exporter, is not available yet. No 26.4 or 26.2 port is included.
 
 Independent, unofficial Minecraft mod. All rights reserved. See [LICENSE](LICENSE).
+
+## Web Builder
+
+The development website is in website/. Run python3 build-tools/web/publish.py --output website/dist and serve that directory with a local HTTP server. The Builder downloads a pinned, hashed source archive and exports a custom project with offline instructions. No browser compilation. To deploy, enable GitHub Pages using GitHub Actions in repository settings, then run the Radianite website workflow. All paths are relative to the repository URL. See docs/BUILDING.md and docs/COMPATIBILITY.md.

@@ -1,7 +1,7 @@
-# Supported target
+# Minecraft compatibility
 
-The machine-readable matrix in compatibility/targets.json is the target inventory. Only Minecraft Java 26.3 is official. Use Java 25, Loader 0.20.1, Fabric API 0.168.0+26.3 and Loom 1.18.4. The 26.3 classes are unobfuscated; there is no separate Yarn mapping layer. The runtime dependency predicates are retained, not an assurance of compatibility with other releases.
+Only 26.3 is official: JDK 25, Loader 0.20.1, Fabric API 0.168.0+26.3, Loom 1.18.4, Wrapper 9.7.1. The source uses unobfuscated names. See compatibility/targets.json for target metadata and test status.
 
-Official means an owner-approved target. Experimental requires a real adapter and build configuration but lacks owner gameplay approval. Unsupported means no validated implementation. 26.2 and 26.4 are unsupported. No custom target switch enables unsupported builds. Future experimental exports must use separate names and warn of failed compilation, crashes, missing mechanics, terrain errors, modpack conflicts and save corruption. Always test copies of worlds.
+26.2 and 26.4 are available Minecraft releases with Java 25 dependencies, but shared source compilation failed for both. They remain unsupported, not experimental releases. The advanced Builder can prepare a source attempt after explicit acknowledgement, without pretending that an adapter exists. A 26.1 or 1.21.x port requires API and mapping work; ordinary dependency availability is not evidence of compatibility. See compatibility/adapters/README.md.
 
-The code that consumes Minecraft registries, density functions, structures, features, mob caps and entity components must be checked against each target. See [external biomes](EXTERNAL-BIOMES.md). Do not combine Radianite editions or assume a second preset or dimension replacement will compose automatically.
+Successful compilation does not guarantee runtime compatibility, world generation stability, modpack compatibility or save integrity. Unofficial targets are experimental and used at your own risk; back up worlds. Official support is limited to versions approved by the maintainer. Only owner-approved releases should be described as stable. Custom builds on official targets change configuration and may require a new world. Do not combine editions.

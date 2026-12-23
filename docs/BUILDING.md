@@ -30,3 +30,9 @@ Default development builds use Loom. For restricted CI with **already resolved**
 - Unsupported version: install the exact toolchain in compatibility/targets.json.
 - Compile or verification error: stop, keep the previous working mod and share the first failed task and sanitized build log. Do not install a partial file.
 - Install one edition with matching Fabric API, Loader and Minecraft on server and clients. Choose the Radianite floating-islands preset in a fresh world.
+
+## Web kits and targets
+
+Select the edition, target and configuration in the Builder. Export a profile or source kit. The kit includes build-selection.properties, which preselects the edition and target when running the included scripts. The first compilation downloads dependencies; the source ZIP is not a mod. Local compilation does not need a Git clone. An ordinary terminal build uses ./gradlew buildChocolate -PminecraftTarget=26.3. To attempt an unsupported target, supply its profile with the corresponding minecraft field, -PacknowledgeUnsupported=true and target dependency options (targetJava, targetLoader, targetApi, targetLoom). Unsupported source adapters may require manual changes. Only verified output is copied by the launcher.
+
+Website validation: run `python3 build-tools/web/publish.py --output website/dist`, then `node build-tools/web/check.mjs website/dist`. Serve the static directory below the repository path; the deployment workflow runs these checks before uploading Pages assets. To use GitHub Pages, choose Settings → Pages → Source: GitHub Actions, then run the Radianite website workflow. Do not commit generated dist assets. The workflow pins the exact generated source archive SHA-256 and schema SHA-256 for each deployed snapshot.

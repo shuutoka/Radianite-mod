@@ -16,9 +16,9 @@
     "radiant_sites.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.20.1",
-    "minecraft": "~26.3",
-    "java": ">=25",
-    "fabric-api": ">=0.168.0"
+    "fabricloader": ">=${loader}",
+    "minecraft": "${mc}",
+    "java": ">=${javaTarget}",
+    "fabric-api": ">=${api}"
   }
 }

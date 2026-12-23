@@ -18,27 +18,48 @@
         "chocolate"
       ],
       "status": "official",
-      "compilation": "Gradle Wrapper, Java 25",
-      "gameplay": "focused server checks only; client pending",
+      "compilation": "Gradle Wrapper 9.7.1, resolved dependencies; Loom sandbox blocked",
+      "gameplay": "Both editions initialize and generate chunks in a new preset world on dedicated server; Chocolate snow guard and Librarian rank probes passed; client not tested",
       "limitations": [
         "Mixins and registry access are specific to 26.3."
-      ]
+      ],
+      "gradle": "9.7.1"
     },
     {
       "minecraft": "26.2",
       "status": "unsupported",
       "editions": [],
-      "compilation": "not tested",
-      "gameplay": "not tested",
-      "adapter": null
+      "compilation": "Failed Java compilation with resolved target dependencies",
+      "gameplay": "Not run; no compiled mod",
+      "adapter": null,
+      "gradle": "9.7.1",
+      "java": 25,
+      "loader": "0.20.1",
+      "fabricApi": "0.161.2+26.2",
+      "loom": "1.18.4",
+      "mappings": "official unobfuscated",
+      "limitations": [
+        "26.2 uses a different density function and sampler API; additional method differences.",
+        "No validated adapter. Manual source port required."
+      ]
     },
     {
       "minecraft": "26.4",
       "status": "unsupported",
       "editions": [],
-      "compilation": "not tested",
-      "gameplay": "not tested",
-      "adapter": null
+      "compilation": "Failed Java compilation with resolved target dependencies",
+      "gameplay": "Not run; no compiled mod",
+      "adapter": null,
+      "gradle": "9.7.1",
+      "java": 25,
+      "loader": "0.20.1",
+      "fabricApi": "0.169.4+26.4",
+      "loom": "1.18.4",
+      "mappings": "official unobfuscated",
+      "limitations": [
+        "26.4 reorganizes NoiseColumn and WorldGenerationContext; structure start and other APIs have changed.",
+        "No validated adapter. Manual source port required."
+      ]
     }
   ]
 }

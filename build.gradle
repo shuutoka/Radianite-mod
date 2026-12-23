@@ -8,30 +8,42 @@ buildscript {
             mavenCentral()
             gradlePluginPortal()
         }
-        dependencies { classpath "net.fabricmc:fabric-loom:${loom_version}" }
+        dependencies { classpath "net.fabricmc:fabric-loom:${project.findProperty('targetLoom') ?: loom_version}" }
     }
 }
 plugins { id 'base' }
 
 def editions = ['vanilla','chocolate']
 def localLibs = providers.gradleProperty('resolvedLibraries').orNull
-def props = new JsonSlurper().parse(file('compatibility/targets.json')).targets.find { it.status == 'official' }
-if (props.minecraft != minecraft_version || props.java != 25 || props.loader != loader_version ||
-    props.fabricApi != fabric_api_version || props.loom != loom_version || props.editions != editions ||
-    (findProperty('target') ?: minecraft_version) != props.minecraft)
-    throw new GradleException('Unsupported target or inconsistent compatibility metadata. Use the approved 26.3 toolchain.')
-
+def targets = new JsonSlurper().parse(file('compatibility/targets.json')).targets
+def selected = (findProperty('minecraftTarget') ?: findProperty('target') ?: minecraft_version).toString()
+def props = targets.find { it.minecraft == selected }
+def unofficial = props?.status != 'official'
+if(unofficial && findProperty('acknowledgeUnsupported') != 'true')
+    throw new GradleException('Unofficial target: compilation and runtime are not guaranteed. Back up worlds. Set -PacknowledgeUnsupported=true to attempt a port.')
+if(!props) props = [minecraft:selected,status:'unsupported',adapter:null]
+def mc = selected
+def javaTarget = (findProperty('targetJava') ?: props.java ?: 25).toString().toInteger()
+def loader = (findProperty('targetLoader') ?: props.loader ?: '').toString()
+def apiVersion = (findProperty('targetApi') ?: props.fabricApi ?: '').toString()
+if(!mc.matches('[0-9][0-9A-Za-z._+-]*') || !loader.matches('[0-9][0-9A-Za-z._+-]*') || !apiVersion.matches('[0-9][0-9A-Za-z._+-]*'))
+    throw new GradleException('Missing or invalid target dependency versions.')
+if(javaTarget < 25 || (findProperty('targetMappings') ?: 'official-unobfuscated') != 'official-unobfuscated')
+    throw new GradleException('Shared sources require Java 25 or later and unobfuscated names. A legacy mapping adapter is required.')
+if(!unofficial && (javaTarget!=props.java || loader!=props.loader || apiVersion!=props.fabricApi || (findProperty("targetLoom") ?: loom_version)!=props.loom))
+    throw new GradleException('Official target must use its pinned toolchain.')
+if(unofficial) logger.warn('UNOFFICIAL TARGET: no guarantee of compilation, runtime compatibility, or save integrity. Back up worlds.')
 // Stable identifier for source kits without Git history. Profiles have a separate digest.
 def sourceFiles = fileTree('.') {
     include 'core/src/**','core/variants/**','editions/*/src/**','editions/*/cooking.json','config/schema/*.json','config/presets/*.json','config/templates/**','build-tools/compiler/*.java','build-tools/maintenance/*.py','build-tools/Launcher.java',
         'gradle/wrapper/gradle-wrapper.*','compatibility/targets.json','gradlew','gradlew.bat','build.gradle','settings.gradle','gradle.properties','README.md','CHANGELOG.md','LICENSE',
-        '.github/workflows/*.yml','.gitignore','.gitattributes','BUILD-*','START-HERE.html','docs/*.md'
-    exclude '**/DEVELOPMENT_REPORT*','**/*AUDIT*','**/*BENCHMARK*','**/*.zip','**/*.jar.tmp','**/__pycache__/**','**/*.log','**/*.class','**/.DS_Store','**/*.bak','**/*.tmp','**/build/**','**/.gradle/**'
+        '.github/workflows/*.yml','.gitignore','.gitattributes','BUILD-*','START-HERE.html','docs/*.md','website/**','build-tools/web/**','compatibility/adapters/**'
+    exclude '**/DEVELOPMENT_REPORT*','**/*AUDIT*','**/*BENCHMARK*','**/*.zip','website/dist/**','website/assets/generated/**','website/node_modules/**','**/*.jar.tmp','**/__pycache__/**','**/*.log','**/*.class','**/.DS_Store','**/*.bak','**/*.tmp','**/build/**','**/.gradle/**'
 }
 def digest = MessageDigest.getInstance('SHA-256')
 sourceFiles.files.sort { relativePath(it) }.each { f ->
     def path = relativePath(f).replace('\\','/')
-    if(!path.startsWith('config/presets/') && !path.endsWith('.md')){
+    if(!path.startsWith('config/presets/') && !path.endsWith('.md') && path!='START-HERE.html' && !path.startsWith('website/') && !path.startsWith('build-tools/web/')){
         digest.update((path+'\u0000').getBytes('UTF-8'))
         digest.update(f.bytes)
     }
@@ -50,7 +62,7 @@ subprojects { sub ->
         maven { url = 'https://maven.fabricmc.net/' }
         mavenCentral()
     }
-    java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+    java { toolchain.languageVersion = JavaLanguageVersion.of(javaTarget) }
     def gen=layout.buildDirectory.dir('generated/radianite')
     def profile=rootProject.file(findProperty(edition+'Profile') ?: "config/presets/${edition}.json")
     sourceSets {
@@ -60,27 +72,31 @@ subprojects { sub ->
             java.srcDir gen.map { it.dir('java') }
             resources.srcDir rootProject.file('core/src/main/resources')
             resources.srcDir gen.map { it.dir('resources') }
+            if(props.adapter){
+                java.srcDir rootProject.file("compatibility/adapters/${props.adapter}/src/main/java")
+                resources.srcDir rootProject.file("compatibility/adapters/${props.adapter}/src/main/resources")
+            }
         }
         test { java.srcDir rootProject.file('core/src/test/java') }
     }
     dependencies {
         if(localLibs) {
             def libs=rootProject.file(localLibs)
-            ['server/server-26.3.jar','server/gson-2.14.0.jar',"lib/fabric-loader-${loader_version}.jar",'api'].each {
+            ["server/server-${mc}.jar","lib/fabric-loader-${loader}.jar",'api'].each {
                 if(!new File(libs,it).exists()) throw new GradleException("Missing resolved dependency: "+it)
             }
             implementation fileTree(libs) { include 'server/*.jar','lib/*.jar','api/*.jar' }
-            configCompilerImplementation files(new File(libs,'server/gson-2.14.0.jar'))
+            configCompilerImplementation fileTree(new File(libs,'server')) { include 'gson-*.jar' }
         } else {
-            minecraft "com.mojang:minecraft:${minecraft_version}"
-            implementation "net.fabricmc:fabric-loader:${loader_version}"
-            implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+            minecraft "com.mojang:minecraft:${mc}"
+            implementation "net.fabricmc:fabric-loader:${loader}"
+            implementation "net.fabricmc.fabric-api:fabric-api:${apiVersion}"
             compileOnly 'io.github.llamalad7:mixinextras-common:0.5.5'
             configCompilerImplementation 'com.google.code.gson:gson:2.14.0'
         }
     }
     tasks.withType(JavaCompile).configureEach {
-        options.release=25
+        options.release=javaTarget
         options.encoding='UTF-8'
         options.compilerArgs.add('-proc:none')
     }
@@ -90,8 +106,10 @@ subprojects { sub ->
         mainClass='Prepare'
         inputs.file profile
         inputs.property 'sourceRevision',revision
+        inputs.property 'target',mc
+        inputs.property 'targetStatus',props.status
         outputs.dir gen
-        args rootDir.absolutePath, gen.get().asFile.absolutePath, edition, sub.version.toString(), revision, profile.absolutePath
+        args rootDir.absolutePath, gen.get().asFile.absolutePath, edition, sub.version.toString(), revision, profile.absolutePath,mc,props.status
         doFirst { sub.delete(gen) }
         doLast {
             def variants=rootProject.file('core/variants')
@@ -120,14 +138,18 @@ subprojects { sub ->
     tasks.named('processResources'){
         dependsOn prepare
         inputs.property 'version',sub.version
-        filesMatching('fabric.mod.json'){ expand(version:sub.version) }
+        inputs.property 'minecraft',mc
+        inputs.property 'loader',loader
+        inputs.property 'api',apiVersion
+        inputs.property 'java',javaTarget
+        filesMatching('fabric.mod.json'){ expand(version:sub.version, mc:mc, loader:loader, api:apiVersion, javaTarget:javaTarget) }
     }
     def archive=tasks.named('jar',Jar){
         dependsOn prepare
         destinationDirectory=rootProject.layout.buildDirectory.dir('libs')
         archiveFileName=prepare.map {
             def meta=new JsonSlurper().parse(gen.get().file('resources/radianite-build.json').asFile)
-            def suffix=meta.type=='official'?'':"-mc${minecraft_version}-custom-"+meta.fingerprint.take(12)
+            def suffix=meta.type=='official'?'':"-mc${mc}-${meta.type}-"+meta.fingerprint.take(12)
             "radianite-${edition}-${sub.version}${suffix}.jar"
         }
     }
@@ -139,8 +161,17 @@ subprojects { sub ->
                 def read={ path -> new JsonSlurper().parse(z.getInputStream(z.getEntry(path))) }
                 def meta=read('fabric.mod.json'), info=read('radianite-build.json')
                 assert meta.id=='radiant_isles' && meta.version==sub.version && info.version==meta.version
-                assert info.edition==edition && info.sourceRevision==revision && info.minecraft==minecraft_version
+                assert info.edition==edition && info.sourceRevision==revision && info.minecraft==mc
+                def manifestFile=rootProject.file('build-manifest.json')
+                if(manifestFile.exists()){
+                    def kit=new JsonSlurper().parse(manifestFile)
+                    if(kit.edition==edition){
+                        assert kit.sourceRevision==info.sourceRevision && kit.configurationFingerprint==info.fingerprint
+                        assert kit.expectedJar==artifact.name && kit.minecraft==info.minecraft && kit.version==info.version
+                    }
+                }
                 assert read('radianite-config.json').schemaVersion==1
+                assert meta.depends.minecraft==mc && meta.depends.fabricloader=='>='+loader && info.compatibility==props.status
                 assert z.getEntry('fr/lotaku/radiantisles/world/IslandChunkGenerator.class')
                 assert z.getEntry('data/radiant_isles/worldgen/world_preset/floating_islands.json')
                 assert !z.entries().any{ it.name.endsWith('WorldgenChecks.class') || it.name.endsWith('.java') || it.name.endsWith('.md') }
