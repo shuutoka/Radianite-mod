@@ -1,10 +1,11 @@
+import {eligibleBase,makeForgeJar} from './forge-jar.mjs';
 import {specs,defaults,validateValue,validateProfile,makeKit,warning,sha} from './kit.mjs';
-import {ROOT,rootURL,json as fetchJson,haptic,bindHaptics,saveBlob,transferPanel,checkedJar,verifyJar,readBytes,registerWorker} from './download.mjs';
+import {ROOT,rootURL,json as fetchJson,haptic,bindHaptics,saveBlob,transferPanel,checkedJar,verifyJar,readBytes,registerWorker,getForgeBase} from './download.mjs';
 import {GROUPS,availableCards,optionValues,activeOption,applyOption} from './gameplay.mjs';
 const $=id=>document.getElementById(id), el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,fn,cls='secondary')=>{let b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
 const save=saveBlob;
-let metadata,catalog,matrix,presets={},jars=[],step=0,profile,target,advanced=false,search='',category='',ack=false,verified=false,changing=false,gameGroup='Landscape',transferBusy=false;
+let metadata,catalog,matrix,presets={},jars=[],forgeBases=[],step=0,profile,target,advanced=false,search='',category='',ack=false,verified=false,changing=false,gameGroup='Landscape',transferBusy=false;
 const storage='radianite-profile-v1';
 const error=msg=>{const node=$('builder-error');node.hidden=!msg;node.textContent=msg||'';};
 const initial=(edition='vanilla',mc='26.3')=>({name:'My '+edition+' build',format:1,edition,sourceVersion:metadata.versions[edition],minecraft:mc,schemaVersion:catalog.schemaVersion,parameters:{}});
@@ -140,7 +141,7 @@ function render(resetScroll=false){
   root.append(el('h3','Choose an edition'),el('p','Start with Minecraft’s original content or unlock Chocolate’s expanded features.'));
   const grid=el('div',null,'choice-grid');grid.append(choice('Vanilla','Floating islands using Minecraft blocks, biomes and structures.','vanilla',profile.edition,editionChange,'edition'),choice('Chocolate','Everything in the floating worlds experience, with the Lower World, custom structures and expanded gameplay.','chocolate',profile.edition,editionChange,'edition'));root.append(grid,el('p','Cinnamon is still in development. Install only one edition.','form-note'));
   const v=el('div',null,'subtle');v.append(el('strong','Minecraft '+target.minecraft+' · Fabric'),el('p',target.status==='official'?'Recommended and supported version. No need to change the technical settings.':'Unofficial target — manual development required.','form-note'));root.append(v);targetControls(root);
-  const bar=el('div',null,'toolbar'),imp=el('input');imp.type='file';imp.accept='.json,application/json';imp.setAttribute('aria-label','Import profile');imp.onchange=async()=>{try{if(!imp.files[0])return;const p=JSON.parse(await imp.files[0].text()),t=matrix.targets.find(t=>t.minecraft===p.minecraft);if(!t)throw Error('Select a matching known target before importing.');validateProfile(p,catalog,{edition:p.edition,minecraft:t.minecraft,sourceVersion:metadata.versions[p.edition]});profile=p;target={...t};ack=false;verified=false;store();render()}catch(e){error(e.message)}};
+  const bar=el('div',null,'toolbar'),imp=el('input');imp.type='file';imp.accept='.json,application/json';imp.setAttribute('aria-label','Import profile');imp.onchange=async()=>{try{if(!imp.files[0])return;const p=JSON.parse(await imp.files[0].text());const from=p.sourceVersion,to=metadata.versions[p.edition];if((from==='0.5.17'&&to==='0.5.18')||(from==='0.9.5'&&to==='0.9.6')){if(!confirm('Upgrade this profile to '+to+'? Settings and world identity are preserved.'))return;p.sourceVersion=to}const t=matrix.targets.find(t=>t.minecraft===p.minecraft);if(!t)throw Error('Select a matching known target before importing.');validateProfile(p,catalog,{edition:p.edition,minecraft:t.minecraft,sourceVersion:metadata.versions[p.edition]});profile=p;target={...t};ack=false;verified=false;store();render()}catch(e){error(e.message)}};
   const details=el('details');details.append(el('summary','Profile import and export'),textInput('Profile name',profile.name,v=>{profile.name=v;store()}),bar);bar.append(button('Export profile',()=>{try{profileCheck();save('radianite-profile.json',new Blob([JSON.stringify(profile,null,2)],{type:'application/json'}))}catch(e){error(e.message)}}),imp);root.append(details)
  }
  if(step===1){
@@ -162,18 +163,25 @@ function render(resetScroll=false){
  if(step===3){
   root.append(el('h3','Forge your Radianite'),el('p','Radianite '+profile.edition+' '+profile.sourceVersion+' · Minecraft '+target.minecraft));
   if(target.status!=='official')root.append(el('p',warning,'notice'));
-  const j=matchJar(),panel=el('div',null,'forge-download');
+  const j=matchJar(),base=eligibleBase(forgeBases,profile,target,metadata),panel=el('div',null,'forge-download');
   if(j){panel.append(el('strong','Ready-to-install JAR'),el('p','An exact precompiled artifact matches this edition, target and configuration. The Forge will fetch it and verify SHA-256 before offering it to save.'));addJar(panel,j)}
+  else if(base){panel.append(el('strong','Your custom JAR · Minecraft 26.3'),el('p','Forge applies your selected settings to a verified compiled base and regenerates the Minecraft data inside the JAR. No Java installation or developer tools are needed to create it.'));transferPanel(panel,{label:'Forge custom JAR',saveLabel:'Save custom JAR',onState:transferStatus,onSaved:()=>{lastDownload='jar';go(4)},run:async(update,progress)=>{targetCheck();profileCheck();const bytes=await getForgeBase(base,progress);return makeForgeJar(bytes,base,metadata,catalog,profile,target,update)}})}
   else{panel.append(el('strong','Custom source kit · ZIP'),el('p','No exact precompiled JAR is available for this configuration. Forge assembles the real source kit; compiling it locally with JDK 25 is still required.'));downloadKit(panel)}
   root.append(panel);
-  if(j){const alternative=el('details');alternative.append(el('summary','Prefer to build from source?'));downloadKit(alternative);root.append(alternative)}
+  if(j||base){const alternative=el('details');alternative.append(el('summary','Prefer to build from source?'));downloadKit(alternative);root.append(alternative)}
   else{const releases=el('a','Get a published standard JAR instead ›','text-link');releases.href='../#downloads';root.append(releases)}
   const changes=Object.entries(profile.parameters),review=el('details');review.append(el('summary',changes.length?changes.length+' modified settings · review configuration':'Original settings · review configuration'));
   if(changes.length){const l=el('ul',null,'review-list');for(const [k,v] of changes){const li=el('li');li.append(el('span',simple[k]?.[0]??k),el('span',JSON.stringify(v)));l.append(li)}review.append(l)}
-  root.append(review,el('p','The source ZIP is not an installable mod. A ready status means the selected artifact was actually prepared, not that a Java build took place.','form-note'));
+  root.append(review,el('p','The source ZIP is not an installable mod. The custom JAR is assembled from a previously compiled, verified base. The ready status requires successful packaging and integrity checks.','form-note'));
  }
  if(step===4){
-  root.append(el('h3','Begin your adventure'),el('p',lastDownload==='jar'?'Your ready-to-install JAR was prepared and the download requested. Install Fabric Loader for Minecraft '+target.minecraft+' and matching Fabric API. Place the JAR into your mods folder.':'Extract the entire source ZIP. Open START-HERE.html for the exact instructions. Windows: double-click BUILD-WINDOWS.bat; Linux/macOS: run the included shell script. After BUILD SUCCESSFUL, copy the JAR from output/ into mods alongside matching Fabric API.'),el('p','Use a new world and select the Radianite world preset. Do not install multiple Radianite editions or builds together.'),button('Change my world',()=>go(0)))
+  root.append(el('h3','Begin your adventure'));
+  if(lastDownload==='jar'){
+   root.append(el('p','Your ready-to-install JAR was prepared and the download requested. No Gradle build is needed.'));
+   const list=el('ol');for(const [label,url,extra] of [['Install Fabric Loader','https://fabricmc.net/use/installer/',' for Minecraft '+target.minecraft+' (loader '+target.loader+').'],['Download Fabric API','https://modrinth.com/mod/fabric-api',' for Minecraft '+target.minecraft+' (use the pinned version '+target.fabricApi+' or a compatible version).']]){const li=el('li'),a=el('a',label,'text-link');a.href=url;a.target='_blank';a.rel='noopener noreferrer';li.append(a,document.createTextNode(extra));list.append(li)}
+   list.append(el('li','Place the generated Radianite JAR and Fabric API in your .minecraft/mods folder. Start the Fabric profile in Minecraft.'));root.append(list)
+  }else root.append(el('p','Extract the entire source ZIP. Open START-HERE.html for the exact instructions. Windows: double-click BUILD-WINDOWS.bat; Linux/macOS: run the included shell script. After BUILD SUCCESSFUL, copy the JAR from output/ into mods alongside matching Fabric API.'));
+  root.append(el('p','Use a new world and select the Radianite world preset. Do not install multiple Radianite editions or builds together.'),button('Change my world',()=>go(0)))
  }
  root.scrollTop=scroll;if(resetScroll){root.classList.remove('stage-transition');void root.offsetWidth;root.classList.add('stage-transition')}
 
@@ -182,8 +190,9 @@ async function init(){
  try{
   [metadata,catalog,matrix,presets]=await Promise.all([fetchJson('./assets/generated/metadata.json'),fetchJson('./assets/generated/settings.json'),fetchJson('./assets/generated/targets.json'),fetchJson('./data/forge-presets.json')]);
   try{const registry=await fetchJson('./assets/generated/jars.json');jars=Array.isArray(registry.jars)?registry.jars:[]}catch{}
+  try{const r=await fetchJson('./assets/generated/forge-bases.json');forgeBases=Array.isArray(r.bases)?r.bases:[]}catch{}
   profile=initial();target={...matrix.targets.find(t=>t.status==='official')};
-  try{const prior=JSON.parse(localStorage.getItem(storage));if(prior){validateProfile(prior.profile,catalog,{edition:prior.profile.edition,minecraft:prior.target.minecraft,sourceVersion:metadata.versions[prior.profile.edition]});profile=prior.profile;target=prior.target;advanced=!!prior.advanced}}catch(e){error('Stored profile cannot be restored: '+e.message)}
+  try{const prior=JSON.parse(localStorage.getItem(storage));if(prior){const from=prior.profile.sourceVersion,to=metadata.versions[prior.profile.edition];if((from==='0.5.17'&&to==='0.5.18')||(from==='0.9.5'&&to==='0.9.6'))prior.profile.sourceVersion=to;validateProfile(prior.profile,catalog,{edition:prior.profile.edition,minecraft:prior.target.minecraft,sourceVersion:metadata.versions[prior.profile.edition]});profile=prior.profile;target=prior.target;advanced=!!prior.advanced}}catch(e){error('Stored profile cannot be restored: '+e.message)}
   const requested=new URL(location.href).searchParams.get('edition');
   if(['vanilla','chocolate'].includes(requested)&&requested!==profile.edition)editionChange(requested);
   render(true);

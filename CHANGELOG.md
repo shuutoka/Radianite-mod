@@ -1,3 +1,9 @@
+## Vanilla 0.5.18 / Chocolate 0.9.6 — Website V2.2 Forge
+- Use immutable packaged tuning loaded once rather than Java compile-time inlining.
+- Retain the same schema defaults and world-profile fingerprint semantics.
+- Compile and qualify browser Forge bases; regenerate registry resources with each profile.
+- No new gameplay content or intentional changes to default gameplay.
+
 # Changelog
 
 ## Vanilla 0.5.16 / Chocolate 0.9.4 — Development Kit Phase 1

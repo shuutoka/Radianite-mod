@@ -59,6 +59,7 @@ export function validateProfile(p,catalog,expected){
  for(const k of Object.keys(s).filter(k=>k.startsWith('categories.')&&k.endsWith('.starter'))){const c=k.slice(0,-7);for(const x of ['Radius','Depth','Y'])fail(n(c+'min'+x)<=n(c+'max'+x),c+'min'+x+' exceeds max');if(n(k)){fail(n(c+'enabled')&&n(c+'minRadius')>=16,k+' requires safe enabled category');starters++}}
  fail(starters>0,'At least one safe starter category');fail(Object.keys(s).some(k=>k.startsWith('starterBiomes.')&&n(k)),'At least one starter biome');
  fail(n('caves.minY')<=n('caves.maxY'),'Cave boundaries reversed');
+ fail(n('world.minY')%16===0&&n('world.topExclusive')%16===0,'Dimension boundaries must be multiples of 16');
  fail(n('water.lakePercent')+n('water.riverPercent')<=100,'Lake + river probability exceeds 100%');
  fail(['ordinary','lush','dripstone','deepDark'].reduce((t,k)=>t+n('caves.'+k),0)>0,'Empty cave biome pool');
  if(p.edition==='chocolate'){

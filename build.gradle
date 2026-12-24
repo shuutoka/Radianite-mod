@@ -171,6 +171,7 @@ subprojects { sub ->
                     }
                 }
                 assert read('radianite-config.json').schemaVersion==1
+                assert info.forgeFormat==1 && z.getEntry('radianite-tuning.properties') && z.getEntry('fr/lotaku/radiantisles/world/TuningResource.class')
                 assert meta.depends.minecraft==mc && meta.depends.fabricloader=='>='+loader && info.compatibility==props.status
                 assert z.getEntry('fr/lotaku/radiantisles/world/IslandChunkGenerator.class')
                 assert z.getEntry('data/radiant_isles/worldgen/world_preset/floating_islands.json')

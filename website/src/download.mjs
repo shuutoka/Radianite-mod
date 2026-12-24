@@ -50,10 +50,22 @@ export function transferPanel(parent,{label,saveLabel,run,onSaved,onState}){
   busy=true;action.disabled=true;action.textContent='Preparing…';state('fetching','Requesting file…');
   try{
    result=await run(update,(n,total)=>update('fetching',total?'Receiving '+Math.round(n/1024)+' / '+Math.round(total/1024)+' KB':'Receiving '+Math.round(n/1024)+' KB',total?n/total*100:null));
-   state('ready','Verified file prepared · '+Math.round(result.blob.size/1024)+' KB');action.textContent=saveLabel;haptic([12,45,25]);
+   state('ready','Verified file prepared · '+Math.round(result.blob.size/1024)+' KB'+(result.sha256?' · SHA-256 '+result.sha256.slice(0,12)+'…':''));if(result.sha256)status.title=result.sha256;action.textContent=saveLabel;haptic([12,45,25]);
   }catch(e){result=null;state('error','Could not prepare file: '+e.message);action.textContent='Retry '+label.toLowerCase()}
   finally{busy=false;action.disabled=false}
  };
  return {wrap,action};
 }
 export function registerWorker(){if('serviceWorker'in navigator)navigator.serviceWorker.register(rootURL('sw.js')).catch(()=>{})}
+
+// Cache only a small number of verified public Forge bases, never user profiles.
+// The digest is rechecked on every read; a stale/altered cache cannot produce a JAR.
+export async function getForgeBase(entry,report){
+ const url=safeArtifact(entry.url,'./assets/jars/');const key=new URL(url);key.searchParams.set('sha256',entry.sha256);
+ let cache;
+ try{cache=await globalThis.caches?.open('forge-public-bases-v1')}catch{}
+ if(cache){try{const cached=await cache.match(key);if(cached){const bytes=await cached.arrayBuffer();if(bytes.byteLength===entry.size&&await sha(bytes)===entry.sha256){report?.(bytes.byteLength,bytes.byteLength);return bytes}await cache.delete(key)}}catch{}}
+ const bytes=await checkedJar(entry,'./assets/jars/',report);await verifyJar(entry,bytes);
+ if(cache){try{await cache.put(key,new Response(bytes));const keys=await cache.keys();for(const old of keys.slice(0,Math.max(0,keys.length-4)))await cache.delete(old)}catch{}}
+ return bytes;
+}

@@ -32,6 +32,7 @@ for source in (root/'website/screenshots',root/'screenshot',root/'screenshots',r
 # Named scenes are used automatically; unclassified captures stay in the manifest for later selection.
 (gen/'screenshots.json').write_text(json.dumps(dict(scenes=scenes,images=image_files),indent=2))
 shutil.rmtree(out/'screenshots',ignore_errors=True)
+(gen/'forge-bases.json').write_text(json.dumps(dict(bases=[]),indent=2))
 (gen/'jars.json').write_text(json.dumps(dict(jars=[]),indent=2))
 (gen/'releases.json').write_text(json.dumps(dict(releases=[]),indent=2))
 archive=gen/'source.zip'
@@ -56,7 +57,7 @@ with zipfile.ZipFile(archive) as z:
     props=dict(l.split('=',1) for l in data['gradle.properties'].decode().splitlines() if '=' in l and not l.startswith('#'))
     (gen/'settings.json').write_bytes(data['config/schema/settings.json'])
     (gen/'targets.json').write_bytes(data['compatibility/targets.json'])
-    (gen/'metadata.json').write_text(json.dumps(dict(revision=revision,archiveSha256=hashlib.sha256(archive.read_bytes()).hexdigest(),schemaSha256=hashlib.sha256(data['config/schema/settings.json']).hexdigest(),versions={k:props[k+'_version'] for k in ['vanilla','chocolate']}),indent=2))
+    (gen/'metadata.json').write_text(json.dumps(dict(forgeFormat=1,revision=revision,archiveSha256=hashlib.sha256(archive.read_bytes()).hexdigest(),schemaSha256=hashlib.sha256(data['config/schema/settings.json']).hexdigest(),versions={k:props[k+'_version'] for k in ['vanilla','chocolate']}),indent=2))
     docs=out/'assets/docs';docs.mkdir()
     for path,b in data.items():
         if path.startswith('docs/') and path.endswith('.md') or path in ['README.md','CHANGELOG.md']:(docs/Path(path).name).write_bytes(b)

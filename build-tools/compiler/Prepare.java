@@ -81,20 +81,20 @@ public class Prepare {
         var config=expand(m);
         if(!hash(defaults.toString()).equals(chocolate?"50a2f2d6d1444417e24997268c1369576ed6b9172679ea52783fd1388fd1fe0e":"2688f514ebe4a7ca5d89c2d232707f9df398ea43174f19996946c7b76fe8a147"))fail("settings.json","reference defaults have changed");
         StringBuilder java=new StringBuilder("package fr.lotaku.radiantisles.world;\npublic final class BuildTuning { private BuildTuning() {}\n");
-        java.append("public static final int SCHEMAVERSION=1;\n");
+        java.append("public static final int SCHEMAVERSION=1;\nprivate static final TuningResource DATA=new TuningResource("+m.size()+");\n");
         for(String k:schema.keySet()){
             var v=m.get(k);
             var spec=schema.getAsJsonObject(k);
             Values.validate(k,spec,v);
             String type=spec.get("type").getAsString();
             if(type.equals("enum")){
-                java.append("public static final String ").append(k.toUpperCase(Locale.ROOT).replace('.','_')).append("=").append(v).append(";\n");
+                java.append("public static final String ").append(k.toUpperCase(Locale.ROOT).replace('.','_')).append("=DATA.string(\"").append(k).append("\");\n");
                 continue;
             }
             if(type.equals("integer"))m.put(k,new JsonPrimitive(v.getAsBigDecimal().intValueExact()));
             boolean bool=type.equals("boolean");
             if(!bool && !type.equals("integer"))continue; // Structured values stay in the effective JSON.
-            java.append("public static final ").append(bool?"boolean ":"int ").append(k.toUpperCase(Locale.ROOT).replace('.','_')).append("=").append(m.get(k)).append(";\n");
+            java.append("public static final ").append(bool?"boolean ":"int ").append(k.toUpperCase(Locale.ROOT).replace('.','_')).append("=DATA.").append(bool?"flag":"number").append("(\"").append(k).append("\");\n");
         }
         java.util.function.ToIntFunction<String> n=k->m.get(k).getAsInt();
         if(n.applyAsInt("mobs.minY")>n.applyAsInt("mobs.maxY") || n.applyAsInt("mobs.minY")<n.applyAsInt("world.minY") ||
@@ -125,9 +125,13 @@ public class Prepare {
         String fingerprint=hash(new TreeMap<>(m).toString());var world=new TreeMap<>(m);var refWorld=new TreeMap<>(defaults);
         for(var map:List.of(world,refWorld))map.keySet().removeIf(k->k.startsWith("maps.")||k.startsWith("mobs.")||k.startsWith("ember.")||k.startsWith("gameplay."));
         String profile=world.equals(refWorld)?"official":hash(world.toString());
-        java.append("public static final String WORLD_KEY=\""+profile+"\", FINGERPRINT=\""+fingerprint+"\"; public static final boolean OFFICIAL="+m.equals(defaults)+";\n}");
+        java.append("public static final String FINGERPRINT=DATA.fingerprint(), WORLD_KEY=DATA.worldHash().equals(\""+hash(refWorld.toString())+"\")?\"official\":DATA.worldHash(); public static final boolean OFFICIAL=FINGERPRINT.equals(\""+hash(defaults.toString())+"\");\n}");
         Path src=out.resolve("java/fr/lotaku/radiantisles/world/BuildTuning.java");Files.createDirectories(src.getParent());Files.writeString(src,java);
         Path res=out.resolve("resources");Files.createDirectories(res);Files.writeString(res.resolve("radianite-config.json"),JSON.toJson(config)+"\n");
+        var tuning=new StringBuilder();
+        for(var e:new TreeMap<>(m).entrySet())tuning.append(e.getKey()).append("=").append(e.getValue()).append("\n");
+        Files.writeString(res.resolve("radianite-tuning.properties"),tuning);
+
         if(chocolate)ChocolateProfile.generate(root.resolve("editions/chocolate"),res,config);
         var build=new JsonObject();
         build.addProperty("edition",edition);build.addProperty("version",version);
@@ -137,6 +141,7 @@ public class Prepare {
         if(!status.equals("official"))build.addProperty("warning","Unofficial target: compilation does not guarantee runtime or save integrity. Back up worlds.");
         build.addProperty("fingerprint",fingerprint);
         build.addProperty("configuration","radianite-config.json");
+        build.addProperty("forgeFormat",1);
         Files.writeString(res.resolve("radianite-build.json"),JSON.toJson(build)+"\n");
         Path templates=tools.resolve("templates");
         try(var paths=Files.walk(templates)){for(Path p:paths.filter(Files::isRegularFile).toList()){

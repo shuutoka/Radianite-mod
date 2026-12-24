@@ -4,8 +4,8 @@ A Fabric world preset for exploring a vertical Overworld of floating islands. Ar
 
 | Standalone edition | Version | Content |
 |---|---|---|
-| Vanilla | 0.5.17 | Floating Island World Generation with Minecraft content, adaptive villages, maps and configurable mob regulation |
-| Chocolate | 0.9.5 | Enhanced Floating Worlds: the Lower World, powder snow, environmental structures, Ember, alchemy, animal care and Living Villages |
+| Vanilla | 0.5.18 | Floating Island World Generation with Minecraft content, adaptive villages, maps and configurable mob regulation |
+| Chocolate | 0.9.6 | Enhanced Floating Worlds: the Lower World, powder snow, environmental structures, Ember, alchemy, animal care and Living Villages |
 | Cinnamon | Planned | Nemesis World; no implementation or downloadable build |
 
 ## Install
@@ -26,4 +26,4 @@ Independent, unofficial Minecraft mod. All rights reserved. See [LICENSE](LICENS
 
 ## Web Builder
 
-The development website is in website/. Run python3 build-tools/web/publish.py --output website/dist and serve that directory with a local HTTP server. Radianite Forge is on its own page with gameplay-focused Simple mode, full Expert mode, three presets and a pinned, hashed source-kit export. Published release cards use verified real JARs mirrored by the Pages workflow, independently of the custom Forge catalog. The Pages pipeline also attempts compilation of exact presets for Vanilla and Chocolate; when a matching verified artifact exists the Forge offers a ready-to-install JAR. Other configurations and unsupported Minecraft targets still require a local build. No browser compilation and no GitHub tokens in the public frontend. To deploy, enable GitHub Pages using GitHub Actions in repository settings, then run the Radianite website workflow. All paths are relative to the repository URL. See docs/BUILDING.md and docs/COMPATIBILITY.md.
+The development website is in website/. Run python3 build-tools/web/publish.py --output website/dist and serve that directory with a local HTTP server. Radianite Forge is on its own page with gameplay-focused Simple mode, full Expert mode, three presets and a pinned, hashed source-kit export. Published release cards use verified real JARs mirrored by the Pages workflow, independently of the custom Forge catalog. The Pages pipeline compiles and qualifies one immutable-tuning base for each edition. The Forge assembles any validated Minecraft 26.3 profile into an installable JAR using the matching base and regenerated registries. If no qualified base is available, source-kit export remains available. Unsupported targets still require a local build. No browser compilation and no GitHub tokens in the public frontend. To deploy, enable GitHub Pages using GitHub Actions in repository settings, then run the Radianite website workflow. All paths are relative to the repository URL. See docs/BUILDING.md and docs/COMPATIBILITY.md.

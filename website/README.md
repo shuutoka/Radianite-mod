@@ -1,4 +1,4 @@
-# Radianite site V2.1 — Explore & Forge
+# Radianite site V2.2 — Explore & Forge
 
 This website is still deployed as plain static files using the existing GitHub Pages workflow.
 No Node build or new frontend dependency is required.
@@ -49,23 +49,29 @@ their exact parameter overrides live in data/forge-presets.json. The default
 supported target remains Minecraft 26.3; unsupported targets stay behind a warning.
 Source profiles are saved locally and can be exported/imported.
 
-## Precompiled JAR catalog
-The current mod compiler generates BuildTuning.java with static final constants
-and registry JSON. It does not read an external runtime profile. Modifying
-radianite-config.json in a precompiled JAR would not apply all choices reliably.
+## Browser Forge — V2.2
+The mod's generated BuildTuning class now reads a packaged primitive tuning
+resource once, without inlined settings or editable external runtime profiles.
+The Forge fetches a SHA-256-pinned, precompiled base for the exact official
+Minecraft target and edition. It writes the tuning/resource configuration,
+world preset identities, dimension bounds, Chocolate structure sets and template
+pools, and Ember providers, then validates the complete JAR's entry contents.
+No developer tools, external backend, GitHub token or per-user server build is
+needed. The browser caches up to four verified public bases, not profiles.
 
-The updated Pages workflow attempts to compile three preset combinations for each
-edition using JDK 25 and the pinned Gradle/Fabric toolchain. After the site
-generation, build-tools/web/build_presets.py calls the existing verified Gradle
-tasks, checks the JAR embedded profile, source revision, target, version and required
-entries, and publishes a same-origin JAR catalog with a SHA-256 per artifact.
-The Forge offers a direct download only for a matching exact configuration.
-The preset archive is not a guarantee of gameplay compatibility. If the optional
-compilation step does not succeed, the site still offers the existing source-kit
-download. Arbitrary configuration profiles are not silently substituted.
+Publishing: the Pages workflow invokes build-tools/web/build_bases.py after
+publish.py. It builds the baseline and compares six generated sample JARs
+(default, gameplay-only and mixed world settings per edition) with independent
+Gradle output, then runs the generated BuildTuning fields in Java. Only when
+all checks succeed are the matching bases advertised. Source ZIP fallback
+remains for missing/corrupt bases and unsupported Minecraft targets.
+This is new mod code (Vanilla 0.5.18 / Chocolate 0.9.6). No previous-release JAR
+is treated as a customizable template. A world-generation change should use a
+new world; gameplay-only profile identity continues to be independent of terrain.
 
-This catalog approach uses free/static hosting with build-time cost on GitHub
-Actions. A genuinely arbitrary on-demand JAR service requires either a backend
-with constrained build jobs, quotas and authentication or a carefully tested
-mod architecture transition to non-inlined profile data plus deterministic
-resource generation. Neither broader approach is implemented here.
+For local qualification, use JDK 25 and Node 24, then run:
+```sh
+python3 build-tools/web/publish.py --output website/dist
+python3 build-tools/web/build_bases.py --site website/dist
+node build-tools/web/check.mjs website/dist
+```
