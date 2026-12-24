@@ -1,0 +1,18 @@
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const hero=document.querySelector('.hero'),track=document.querySelector('.story-track'),chapters=[...document.querySelectorAll('.story-chapter')],pictures=[...document.querySelectorAll('.story-picture')],sticky=document.querySelector('.story-sticky');
+let pending=false,active=-1;
+function show(index){if(index===active)return;active=index;sticky.classList.add('has-active');pictures.forEach((p,i)=>p.classList.toggle('active',i===index));document.querySelector('#story-count').textContent=String(index+1).padStart(2,'0')+' / '+String(pictures.length).padStart(2,'0');document.querySelector('.progress-line i').style.height=(index+1)/pictures.length*100+'%';document.querySelector('.story-credit').textContent=pictures[index].classList.contains('has-photo')?'Radianite development capture':'Concept illustration'}
+function update(){pending=false;const r=hero.getBoundingClientRect();if(!reduced.matches)hero.style.setProperty('--shift',Math.max(-110,Math.min(0,r.top*.18))+'px');const mid=innerHeight*.56;let best=0,dist=Infinity;chapters.forEach((c,i)=>{const r=c.getBoundingClientRect(),d=Math.abs(r.top+r.height*.5-mid);if(d<dist){best=i;dist=d}});show(best);const tr=track.getBoundingClientRect();if(!reduced.matches)sticky.style.setProperty('--shift',Math.max(-45,Math.min(45,(mid-tr.top)/(tr.height||1)*90-45))+'px')}
+function schedule(){if(!pending){pending=true;requestAnimationFrame(update)}}
+addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);schedule();
+try{
+ const res=await fetch('./assets/generated/screenshots.json');
+ if(res.ok){const {scenes,images}=await res.json();
+ const base=new URL('./assets/screenshots/',location.href),safeUrl=url=>{const u=new URL(url,location.href);return u.origin===base.origin&&u.pathname.startsWith(base.pathname)?u:null};
+ const gallery=document.querySelector('#gallery'),grid=document.querySelector('#gallery-grid');
+ for(const url of images??[]){const safe=safeUrl(url);if(!safe)continue;const a=document.createElement('a'),img=document.createElement('img');a.href=safe.href;a.target='_blank';a.rel='noopener';img.src=safe.href;img.loading='lazy';img.alt='Radianite development capture — '+decodeURIComponent(safe.pathname.split('/').at(-1)).replace(/\.[^.]+$/,'').replace(/^gallery-/,'').replaceAll('-',' ');a.append(img);grid.append(a)}gallery.hidden=!grid.children.length;
+ const toggle=document.querySelector('#gallery-more'),cards=[...grid.children],max=6;
+ if(cards.length>max){cards.slice(max).forEach(c=>c.hidden=true);toggle.hidden=false;toggle.addEventListener('click',()=>{const expanded=toggle.getAttribute('aria-expanded')==='true';cards.slice(max).forEach(c=>c.hidden=expanded);toggle.setAttribute('aria-expanded',String(!expanded));toggle.textContent=expanded?'View all screenshots':'Show fewer screenshots'})}
+ 
+ for(const node of document.querySelectorAll('[data-scene]')){const name=node.dataset.scene,url=scenes?.[name];if(!url)continue;const image=node.matches('.hero')?node.querySelector('.scene-image'):node;const safe=new URL(url,location.href);if(safe.origin!==location.origin||!safe.pathname.startsWith(new URL('./assets/screenshots/',location.href).pathname))continue;const img=new Image();img.onload=()=>{image.classList.add('has-photo');image.style.setProperty('--photo','url("'+safe.href.replaceAll('"','%22')+'")');if(!image.matches('.edition-art'))image.style.backgroundImage='var(--photo)';if(name==='hero')hero.querySelector('.art-credit').textContent='Radianite development capture';if(pictures.includes(image)&&pictures.indexOf(image)===active)document.querySelector('.story-credit').textContent='Radianite development capture'};img.src=safe.href}}
+}catch{}

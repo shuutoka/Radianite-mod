@@ -1,6 +1,7 @@
 """Generate a static deployment directory and its pinned public source snapshot."""
 import argparse, hashlib, json, shutil, zipfile
 from pathlib import Path
+from urllib.parse import quote
 p=argparse.ArgumentParser()
 p.add_argument('--archive',type=Path)
 p.add_argument('--output',type=Path,required=True)
@@ -12,11 +13,32 @@ if out==root or root in out.parents and out!=root/'website/dist':
 if out.exists(): shutil.rmtree(out)
 shutil.copytree(root/'website',out,ignore=shutil.ignore_patterns('dist','node_modules','__pycache__','*.pyc','build.py'))
 gen=out/'assets/generated';gen.mkdir(parents=True)
+# A separate image manifest leaves source kits lightweight even with many full-size captures.
+image_root=out/'assets/screenshots';image_root.mkdir(parents=True)
+scenes={}
+image_files=[]
+for source in (root/'website/screenshots',root/'screenshot',root/'screenshots',root/'Screenshots'):
+    if not source.is_dir(): continue
+    for f in sorted(source.rglob('*')):
+        if not f.is_file() or f.suffix.lower() not in {'.jpg','.jpeg','.png','.webp','.avif'}: continue
+        rel=source.relative_to(root) / f.relative_to(source)
+        dest=image_root/rel
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(f,dest)
+        url='./assets/screenshots/'+quote(rel.as_posix())
+        image_files.append(url)
+        for key in ('hero','islands','water','villages','depths','vanilla','chocolate'):
+            if f.stem.lower().startswith(key) and key not in scenes: scenes[key]=url
+# Named scenes are used automatically; unclassified captures stay in the manifest for later selection.
+(gen/'screenshots.json').write_text(json.dumps(dict(scenes=scenes,images=image_files),indent=2))
+shutil.rmtree(out/'screenshots',ignore_errors=True)
+(gen/'jars.json').write_text(json.dumps(dict(jars=[]),indent=2))
+(gen/'releases.json').write_text(json.dumps(dict(releases=[]),indent=2))
 archive=gen/'source.zip'
 if a.archive: shutil.copyfile(a.archive,archive)
 else:
     patterns=['core/src/**/*','core/variants/**/*','editions/*/src/**/*','editions/*/cooking.json','config/schema/*.json','config/presets/*.json','config/templates/**/*','build-tools/compiler/*.java','build-tools/maintenance/*.py','build-tools/Launcher.java','build-tools/web/**/*','gradle/wrapper/gradle-wrapper.*','compatibility/**/*','gradlew','gradlew.bat','build.gradle','settings.gradle','gradle.properties','README.md','CHANGELOG.md','LICENSE','.github/workflows/*.yml','.gitignore','.gitattributes','BUILD-*','START-HERE.html','docs/*.md','website/**/*']
-    paths=sorted({f for pat in patterns for f in root.glob(pat) if f.is_file() and not any(x in {'dist','node_modules','__pycache__','build','.gradle','generated'} for x in f.relative_to(root).parts) and f.suffix not in {'.zip','.log','.class','.pyc','.tmp','.bak'}})
+    paths=sorted({f for pat in patterns for f in root.glob(pat) if f.is_file() and not any(x in {'dist','node_modules','__pycache__','build','.gradle','generated'} for x in f.relative_to(root).parts) and not (f.is_relative_to(root/'website/screenshots') and f.suffix.lower() in {'.jpg','.jpeg','.png','.webp','.avif'}) and f.suffix not in {'.zip','.log','.class','.pyc','.tmp','.bak'}})
     with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED) as z:
         for f in paths:
             rel=f.relative_to(root).as_posix()

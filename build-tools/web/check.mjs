@@ -20,3 +20,35 @@ for(const edition of ['vanilla','chocolate']){
  const experiment=await makeKit(source,meta,catalog,{...p,minecraft:'26.4'},u,true);assert.equal(experiment.manifest.type,'experimental');
 }
 console.log('PASS profile validation, schema filtering, source pin, unsupported acknowledgement, ZIP and instructions');
+const presetData=JSON.parse(await fs.readFile((process.argv[2]??'website/dist')+'/data/forge-presets.json'));
+for(const edition of ['vanilla','chocolate'])for(const [id,preset] of Object.entries(presetData)){
+ const p={name:preset.name,format:1,edition,sourceVersion:meta.versions[edition],minecraft:t.minecraft,schemaVersion:catalog.schemaVersion,parameters:preset.parameters};
+ const effective=validateProfile(p,catalog,p);
+ for(const [key,value] of Object.entries(preset.parameters))assert.deepEqual(effective[key],value);
+ const kit=await makeKit(source,meta,catalog,p,t);
+ assert.equal(kit.manifest.type,id==='balanced'?'official':'custom');
+ assert(kit.manifest.expectedJar.endsWith('.jar'));
+ console.log('PASS Forge preset',edition,id,kit.manifest.expectedJar)
+}
+const manifest=JSON.parse(await fs.readFile(root+'screenshots.json'));
+assert(Array.isArray(manifest.images));
+const jarCatalog=JSON.parse(await fs.readFile(root+'jars.json'));
+assert(Array.isArray(jarCatalog.jars));
+const {availableCards,applyOption,activeOption,optionValues}=await import('../../website/src/gameplay.mjs');
+for(const edition of ['vanilla','chocolate']){
+ const all=specs(catalog,edition),cards=availableCards(all),p={name:'Gameplay tests',format:1,edition,sourceVersion:meta.versions[edition],minecraft:t.minecraft,schemaVersion:catalog.schemaVersion,parameters:{}};
+ let count=0;
+ for(const c of cards)for(const opt of c.options){
+   const parameters=applyOption(c,opt,all,{});
+   const effective=validateProfile({...p,parameters},catalog,p);
+   for(const [k,v] of Object.entries(optionValues(c,opt,all)))assert.deepEqual(effective[k],v,c.id+' '+opt.label+' '+k);
+   assert(activeOption(c,all,parameters)>=0,c.id+' '+opt.label);count++;
+ }
+ console.log('PASS gameplay card options',edition,cards.length,count)
+}
+const official=JSON.parse(await fs.readFile(root+'releases.json'));
+for(const j of official.releases){
+ const bytes=await fs.readFile(new URL(j.url.replace(/^\.\//,''),'file://'+process.cwd()+'/'+(process.argv[2]??'website/dist')+'/'));
+ assert.equal(bytes.length,j.size);assert.equal(await sha(bytes),j.sha256);
+}
+console.log('PASS verified release catalog',official.releases.length);

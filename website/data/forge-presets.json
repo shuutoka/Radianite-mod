@@ -1,0 +1,5 @@
+{
+  "balanced": {"name":"Balanced","description":"The original Radianite experience. Recommended for a first world.","parameters":{}},
+  "explorer": {"name":"Explorer","description":"More archipelagos, more village homes and fewer hostile mobs.","parameters":{"layout.archipelagoPercent":68,"villages.density":110,"mobs.densityPercent":75}},
+  "survival": {"name":"Survival","description":"More hostile mobs and fewer village homes for a tougher journey.","parameters":{"villages.density":75,"mobs.densityPercent":135}}
+}

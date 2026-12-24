@@ -13,14 +13,27 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - run: python3 build-tools/web/publish.py --output website/dist
-      - run: node --check website/src/kit.mjs && node --check website/src/app.mjs && node --check website/dist/sw.js
+      - run: node --check website/src/kit.mjs && node --check website/src/app.mjs && node --check website/src/presentation.mjs && node --check website/src/gameplay.mjs && node --check website/src/download.mjs && node --check website/src/home.mjs && node --check website/dist/sw.js
       - run: node build-tools/web/check.mjs website/dist
+      - name: Mirror verified public releases
+        continue-on-error: true
+        run: python3 build-tools/web/mirror_releases.py --site website/dist
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build exact Forge presets (optional downloads)
+        continue-on-error: true
+        timeout-minutes: 22
+        run: python3 build-tools/web/build_presets.py --site website/dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

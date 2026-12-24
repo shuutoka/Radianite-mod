@@ -20,10 +20,10 @@ Developers: run `./gradlew buildAllEditions` or `.\gradlew.bat buildVanilla`. Di
 
 ## Development kit
 
-Phase 1 unifies sources. [Build guide](docs/BUILDING.md) · [Configuration](docs/CONFIGURATION.md) · [Compatibility](docs/COMPATIBILITY.md) · [Commands](docs/COMMANDS.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Contributing](docs/CONTRIBUTING.md) · [Changelog](CHANGELOG.md). Radianite Builder, the planned GitHub Pages visual editor and build-kit exporter, is not available yet. No 26.4 or 26.2 port is included.
+Phase 1 unifies sources. [Build guide](docs/BUILDING.md) · [Configuration](docs/CONFIGURATION.md) · [Compatibility](docs/COMPATIBILITY.md) · [Commands](docs/COMMANDS.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Contributing](docs/CONTRIBUTING.md) · [Changelog](CHANGELOG.md). Radianite Forge is the GitHub Pages visual editor and build-kit exporter. No 26.4 or 26.2 port is included.
 
 Independent, unofficial Minecraft mod. All rights reserved. See [LICENSE](LICENSE).
 
 ## Web Builder
 
-The development website is in website/. Run python3 build-tools/web/publish.py --output website/dist and serve that directory with a local HTTP server. The Builder downloads a pinned, hashed source archive and exports a custom project with offline instructions. No browser compilation. To deploy, enable GitHub Pages using GitHub Actions in repository settings, then run the Radianite website workflow. All paths are relative to the repository URL. See docs/BUILDING.md and docs/COMPATIBILITY.md.
+The development website is in website/. Run python3 build-tools/web/publish.py --output website/dist and serve that directory with a local HTTP server. Radianite Forge is on its own page with gameplay-focused Simple mode, full Expert mode, three presets and a pinned, hashed source-kit export. Published release cards use verified real JARs mirrored by the Pages workflow, independently of the custom Forge catalog. The Pages pipeline also attempts compilation of exact presets for Vanilla and Chocolate; when a matching verified artifact exists the Forge offers a ready-to-install JAR. Other configurations and unsupported Minecraft targets still require a local build. No browser compilation and no GitHub tokens in the public frontend. To deploy, enable GitHub Pages using GitHub Actions in repository settings, then run the Radianite website workflow. All paths are relative to the repository URL. See docs/BUILDING.md and docs/COMPATIBILITY.md.
